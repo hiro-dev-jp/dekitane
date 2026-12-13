@@ -4,8 +4,8 @@
   <rect x="114" y="90" width="60" height="44" rx="5" fill="#f6c97a"/>
   <rect x="110" y="78" width="10" height="6" rx="2" fill="#8a8f99"/>
   <rect x="124" y="78" width="10" height="6" rx="2" fill="#8a8f99"/>
-  <circle cx="132" cy="118" r="7" fill="#e7a463"/>
-  <circle cx="156" cy="118" r="7" fill="#e7a463"/>
+  <path d="M132 104 l3 7 l8 1 l-6 5 l2 8 l-7 -4 l-7 4 l2 -8 l-6 -5 l8 -1 Z" fill="#fbe9cf"/>
+  <path d="M156 126 L147 116 A5 5 0 0 1 156 109 A5 5 0 0 1 165 116 Z" fill="#fbe9cf"/>
   <rect x="39.0" y="111.0" width="34.0" height="30.0" rx="12.0" fill="#ffe08a"/>
   <ellipse cx="47.0" cy="70.0" rx="6.0" ry="17.0" fill="#fbf8f4"/>
   <ellipse cx="65.0" cy="70.0" rx="6.0" ry="17.0" fill="#fbf8f4"/>
