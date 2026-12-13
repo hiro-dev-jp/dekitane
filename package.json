@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/gen-appcache.mjs",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:build": "npm run build && vitest run --config vitest.build.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -18,12 +19,16 @@
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.19.5",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-legacy": "^7.2.1",
     "@vitejs/plugin-react": "^5.2.0",
     "jsdom": "^29.1.1",
+    "terser": "^5.51.4",
     "typescript": "^7.0.2",
     "vite": "^7.3.8",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^3.2.7"
   }
 }
