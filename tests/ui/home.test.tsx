@@ -128,9 +128,11 @@ test('はなの絵の名前は め / は / つぼみ / はな（どちらの花�
 test('はじめる だけでは始まらず、はなを えらぶと Home になる', () => {
   render(<App />);
   fireEvent.change(screen.getByRole('textbox'), { target: { value: 'はな' } });
+  screen.getByRole('textbox').focus();
   fireEvent.click(screen.getByRole('button', { name: /はじめる/ }));
   expect(screen.getByRole('dialog', { name: 'どの はな を そだてる？' })).toBeInTheDocument();
   expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  expect(document.activeElement).not.toBe(screen.getByRole('textbox'));
   // 出た直後の重なったタップでは えらべない
   fireEvent.click(screen.getByRole('button', { name: 'ひまわり' }));
   expect(localStorage.getItem(STORAGE_KEY)).toBeNull();

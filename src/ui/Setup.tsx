@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FlowerId } from '../domain/game';
 import { speak } from '../speech/speak';
 import { FlowerPicker } from './FlowerPicker';
@@ -12,6 +12,7 @@ export function Setup({ onStart }: SetupProps) {
   const [name, setName] = useState('');
   const [choosing, setChoosing] = useState(false);
   const tap = useTapGuard();
+  const inputRef = useRef<HTMLInputElement>(null);
   const trimmed = name.trim();
   return (
     <main className="screen setup">
@@ -21,6 +22,7 @@ export function Setup({ onStart }: SetupProps) {
       </label>
       <input
         id="name"
+        ref={inputRef}
         className="name-input"
         type="text"
         value={name}
@@ -33,6 +35,7 @@ export function Setup({ onStart }: SetupProps) {
         onClick={() => {
           speak('はじめる');
           tap.mark();
+          if (inputRef.current) inputRef.current.blur(); // キーボードを閉じる
           setChoosing(true);
         }}
       >
