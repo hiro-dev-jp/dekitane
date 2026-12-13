@@ -1,10 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
-  <rect width="200" height="200" fill="#fbf1e6"/>
-  <rect y="130" width="200" height="70" fill="#d8b994"/>
-  <ellipse cx="100" cy="122" rx="62" ry="22" fill="#e9c35a"/>
-  <ellipse cx="100" cy="118" rx="44" ry="14" fill="#f4d97f"/>
-  <path d="M60 112 L72 112 L66 128 Z" fill="#7a6a5c" opacity="0.5"/>
-  <circle cx="150" cy="70" r="5" fill="#f4d97f"/>
-  <circle cx="48" cy="76" r="4" fill="#f4d97f"/>
-  <circle cx="132" cy="48" r="3" fill="#f4d97f"/>
+  <rect width="200" height="200" fill="#eef4fb"/>
+  <rect y="150" width="200" height="50" fill="#d9c7ae"/>
+  <rect x="78" y="128" width="22" height="22" fill="#f2a7a7"/>
+  <rect x="100" y="128" width="22" height="22" fill="#9cc7e8"/>
+  <rect x="122" y="128" width="22" height="22" fill="#ffe08a"/>
+  <rect x="88" y="106" width="22" height="22" fill="#b5d99c"/>
+  <rect x="110" y="106" width="22" height="22" fill="#f2a7a7"/>
+  <rect x="99" y="84" width="22" height="22" fill="#9cc7e8"/>
+  <rect x="109" y="62" width="2" height="22" fill="#a48a6e"/>
+  <polygon points="111,62 126,68 111,74" fill="#f2a7a7"/>
+  <rect x="26.7" y="113.5" width="30.6" height="27.0" rx="10.8" fill="#9cc7e8"/>
+  <circle cx="28.5" cy="86.5" r="6.8" fill="#c99a6b"/>
+  <circle cx="55.5" cy="86.5" r="6.8" fill="#c99a6b"/>
+  <circle cx="42" cy="100" r="18" fill="#c99a6b"/>
+  <ellipse cx="42" cy="107.2" rx="6.8" ry="5.0" fill="#ecd5b8"/>
+  <circle cx="42" cy="105.4" r="1.8" fill="#5a4a42"/>
+  <circle cx="36.2" cy="99.1" r="1.6" fill="#5a4a42"/>
+  <circle cx="47.8" cy="99.1" r="1.6" fill="#5a4a42"/>
+  <circle cx="33.6" cy="105.4" r="2.5" fill="#f4b6b6"/>
+  <circle cx="50.4" cy="105.4" r="2.5" fill="#f4b6b6"/>
+  <rect x="152.4" y="116.0" width="27.2" height="24.0" rx="9.6" fill="#b5d99c"/>
+  <polygon points="150.8,99.2 154.0,80.8 164.4,92.0" fill="#ee9f5c"/>
+  <polygon points="181.2,99.2 178.0,80.8 167.6,92.0" fill="#ee9f5c"/>
+  <circle cx="166" cy="104" r="16" fill="#ee9f5c"/>
+  <ellipse cx="166" cy="111.2" rx="8.8" ry="6.1" fill="#fff4e6"/>
+  <circle cx="166" cy="108.8" r="1.6" fill="#5a4a42"/>
+  <circle cx="160.9" cy="103.2" r="1.4" fill="#5a4a42"/>
+  <circle cx="171.1" cy="103.2" r="1.4" fill="#5a4a42"/>
+  <circle cx="158.6" cy="108.8" r="2.2" fill="#f4b6b6"/>
+  <circle cx="173.4" cy="108.8" r="2.2" fill="#f4b6b6"/>
 </svg>

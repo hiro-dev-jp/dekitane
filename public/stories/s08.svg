@@ -1,9 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
-  <rect width="200" height="200" fill="#f1eef8"/>
-  <rect y="150" width="200" height="50" fill="#d8ccb6"/>
-  <ellipse cx="100" cy="150" rx="44" ry="8" fill="#c4b59a"/>
-  <path d="M74 104 L88 86 L112 86 L126 104 L100 136 Z" fill="#9fd3e6"/>
-  <path d="M74 104 L126 104 L100 136 Z" fill="#7ebfd8"/>
-  <path d="M88 86 L100 104 L112 86 Z" fill="#c4e6f2"/>
-  <path d="M100 52 L100 66 M60 72 L70 80 M140 72 L130 80" stroke="#f2d27a" stroke-width="4" stroke-linecap="round"/>
+  <rect width="200" height="200" fill="#e8f4fb"/>
+  <circle cx="36" cy="38" r="16" fill="#ffe08a"/>
+  <rect y="162" width="200" height="38" fill="#b8dcb0"/>
+  <ellipse cx="100" cy="166" rx="26" ry="4" fill="#9cc29a"/>
+  <rect x="83.0" y="99.0" width="34.0" height="30.0" rx="12.0" fill="#b5d99c"/>
+  <polygon points="81.0,78.0 85.0,55.0 98.0,69.0" fill="#ee9f5c"/>
+  <polygon points="119.0,78.0 115.0,55.0 102.0,69.0" fill="#ee9f5c"/>
+  <circle cx="100" cy="84" r="20" fill="#ee9f5c"/>
+  <ellipse cx="100" cy="93.0" rx="11.0" ry="7.6" fill="#fff4e6"/>
+  <circle cx="100" cy="90.0" r="2.0" fill="#5a4a42"/>
+  <circle cx="93.6" cy="83.0" r="1.8" fill="#5a4a42"/>
+  <circle cx="106.4" cy="83.0" r="1.8" fill="#5a4a42"/>
+  <circle cx="90.7" cy="90.0" r="2.8" fill="#f4b6b6"/>
+  <circle cx="109.3" cy="90.0" r="2.8" fill="#f4b6b6"/>
+  <path d="M74 120 Q48 176 100 178 Q152 176 126 120" stroke="#f2a7a7" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <rect x="68" y="112" width="8" height="14" rx="3" fill="#e3936b"/>
+  <rect x="124" y="112" width="8" height="14" rx="3" fill="#e3936b"/>
+  <path d="M150 70 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 Z" fill="#ffe08a"/>
 </svg>

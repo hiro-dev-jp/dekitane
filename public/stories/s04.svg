@@ -1,10 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
-  <rect width="200" height="200" fill="#e7f2fb"/>
-  <rect y="160" width="200" height="40" fill="#c7dfae"/>
-  <path d="M30 120 Q100 40 170 120" fill="none" stroke="#b8a48c" stroke-width="3"/>
-  <path d="M50 102 L80 130 M80 74 L120 128 M120 66 L150 104 M70 84 L140 84 M56 104 L156 104" stroke="#b8a48c" stroke-width="2" fill="none"/>
-  <ellipse cx="70" cy="132" rx="14" ry="10" fill="#c99f78"/>
-  <ellipse cx="100" cy="124" rx="14" ry="10" fill="#d4ad86"/>
-  <ellipse cx="130" cy="132" rx="14" ry="10" fill="#c99f78"/>
-  <path d="M60 128 L50 120 L64 122 Z M90 120 L80 112 L94 114 Z M120 128 L110 120 L124 122 Z" fill="#b3876a"/>
+  <rect width="200" height="200" fill="#e8f4fb"/>
+  <circle cx="164" cy="38" r="16" fill="#ffe08a"/>
+  <rect y="138" width="200" height="62" fill="#b89a74"/>
+  <path d="M0 138 Q30 128 60 138 Q90 128 120 138 Q150 128 200 138 L200 142 L0 142 Z" fill="#9ccc8f"/>
+  <rect x="39.0" y="111.0" width="34.0" height="30.0" rx="12.0" fill="#f6b8c8"/>
+  <ellipse cx="47.0" cy="70.0" rx="6.0" ry="17.0" fill="#fbf8f4"/>
+  <ellipse cx="65.0" cy="70.0" rx="6.0" ry="17.0" fill="#fbf8f4"/>
+  <ellipse cx="47.0" cy="71.0" rx="2.8" ry="12.0" fill="#f4c6cf"/>
+  <ellipse cx="65.0" cy="71.0" rx="2.8" ry="12.0" fill="#f4c6cf"/>
+  <circle cx="56" cy="96" r="20" fill="#fbf8f4"/>
+  <circle cx="49.6" cy="95.0" r="1.8" fill="#5a4a42"/>
+  <circle cx="62.4" cy="95.0" r="1.8" fill="#5a4a42"/>
+  <circle cx="46.7" cy="102.0" r="2.8" fill="#f4b6b6"/>
+  <circle cx="65.3" cy="102.0" r="2.8" fill="#f4b6b6"/>
+  <polygon points="140,118 176,118 170,140 146,140" fill="#e3936b"/>
+  <rect x="136" y="112" width="44" height="8" rx="3" fill="#d47f57"/>
+  <ellipse cx="112" cy="160" rx="22" ry="9" fill="#a8c66c"/>
+  <path d="M94 160 Q112 152 130 160" stroke="#8aa957" stroke-width="2" fill="none"/>
+  <ellipse cx="110" cy="150" rx="12" ry="8" fill="#8a8f99"/>
+  <rect x="104" y="142" width="2" height="16" fill="#727782"/>
+  <rect x="110" y="142" width="2" height="16" fill="#727782"/>
+  <rect x="116" y="143" width="2" height="14" fill="#727782"/>
 </svg>

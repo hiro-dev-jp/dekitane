@@ -12,8 +12,8 @@ export interface Story {
 const SOURCES: Story['source'][] = ['hokkukyo', 'jataka', 'talmud', 'other'];
 const REQUIRED = ['id', 'title', 'theme', 'body', 'question', 'image'] as const;
 
-export const BODY_MIN = 300;
-export const BODY_MAX = 400;
+export const BODY_MIN = 200;
+export const BODY_MAX = 280;
 export const KANJI_MAX = 5;
 
 // ひらがな U+3041–309F ／ カタカナ U+30A0–30FF（・ ー を含む）

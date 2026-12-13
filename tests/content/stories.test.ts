@@ -16,9 +16,9 @@ test('theme が「しょうじき」の話が最初の3話の中に1話以上あ
   expect(STORIES.slice(0, 3).some((s) => s.theme === 'しょうじき')).toBe(true);
 });
 
-test('jataka・hokkukyo・talmud がそれぞれ2話以上', () => {
-  for (const src of ['jataka', 'hokkukyo', 'talmud']) {
-    expect(STORIES.filter((s) => s.source === src).length).toBeGreaterThanOrEqual(2);
+test('お話はすべて新しく書いた日常の話（source は other）', () => {
+  for (const s of STORIES) {
+    expect(s.source).toBe('other');
   }
 });
 
