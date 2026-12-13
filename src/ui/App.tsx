@@ -1,46 +1,127 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { initialState, markDone, undo, type GameState, type TaskId } from '../domain/game';
 import { STORIES } from '../content/stories';
 import { load, save } from '../storage/storage';
+import { speak } from '../speech/speak';
 import { Home } from './Home';
+import { Lotus } from './Lotus';
 import { Setup } from './Setup';
+import { StoryView } from './StoryView';
+import { Zukan } from './Zukan';
 
 const STORY_IDS = STORIES.map((s) => s.id);
-/** 咲いた演出を出しておく時間（Task 7 で お祝い画面に置き換える） */
-const BLOOM_SHOW_MS = 2500;
+
+type Screen =
+  | { kind: 'home' }
+  | { kind: 'bloom'; cardId: string | null }
+  | { kind: 'story'; id: string; back: 'home' | 'zukan' }
+  | { kind: 'zukan' };
+
+const HOME: Screen = { kind: 'home' };
+const ALL_COLLECTED = 'ぜんぶ あつめたね！ ずかんで よみかえせるよ';
+
+/** 咲いたときのお祝い。新しいカードがあれば「おはなし を よむ」、無ければ全部集め済みの案内 */
+function Celebration({
+  cardId,
+  onRead,
+  onClose,
+}: {
+  cardId: string | null;
+  onRead: (id: string) => void;
+  onClose: () => void;
+}) {
+  const message = cardId === null ? 'さいたよ！ ' + ALL_COLLECTED : 'さいたよ！';
+  useEffect(() => {
+    speak(message);
+  }, [message]);
+
+  return (
+    <div className="overlay" role="dialog" aria-label="さいたよ！">
+      <div className="dialog celebration">
+        <Lotus growth={0} blooming={true} />
+        <p className="dialog-text">さいたよ！</p>
+        {cardId === null ? (
+          <p className="dialog-note">{ALL_COLLECTED}</p>
+        ) : null}
+        {cardId !== null ? (
+          <button
+            type="button"
+            className="big-button"
+            onClick={() => {
+              speak('おはなし を よむ');
+              onRead(cardId);
+            }}
+          >
+            おはなし を よむ
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="big-button"
+            onClick={() => {
+              speak('とじる');
+              onClose();
+            }}
+          >
+            とじる
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function App() {
   const [state, setState] = useState<GameState | null>(() => load());
-  // Task 7: ここに お祝い・StoryView の表示状態を足す
-  const [bloom, setBloom] = useState<{ cardId: string | null } | null>(null);
+  const [screen, setScreen] = useState<Screen>(HOME);
 
   function update(next: GameState) {
     setState(next);
     save(next); // 保存できなくても、その場では遊べる
   }
 
-  function onBloom(cardId: string | null) {
-    setBloom({ cardId });
-    setTimeout(() => setBloom(null), BLOOM_SHOW_MS);
-  }
-
   if (state === null) {
     return <Setup onStart={(name) => update(initialState(name))} />;
   }
 
+  if (screen.kind === 'story') {
+    const story = STORIES.filter((s) => s.id === screen.id)[0];
+    if (story) {
+      const back: Screen = screen.back === 'zukan' ? { kind: 'zukan' } : HOME;
+      return <StoryView story={story} onClose={() => setScreen(back)} />;
+    }
+  }
+
+  if (screen.kind === 'zukan') {
+    return (
+      <Zukan
+        owned={state.cards.map((c) => c.id)}
+        onOpen={(id) => setScreen({ kind: 'story', id, back: 'zukan' })}
+        onClose={() => setScreen(HOME)}
+      />
+    );
+  }
+
   return (
-    <Home
-      state={state}
-      blooming={bloom !== null}
-      onDone={(task: TaskId) => {
-        const r = markDone(state, task, new Date(), STORY_IDS);
-        update(r.state);
-        if (r.bloomed) onBloom(r.newCardId);
-      }}
-      onUndo={(task: TaskId) => update(undo(state, task, new Date()))}
-      onOpenZukan={() => {
-        // Task 7 で ずかん を開く
-      }}
-    />
+    <>
+      <Home
+        state={state}
+        blooming={false}
+        onDone={(task: TaskId) => {
+          const r = markDone(state, task, new Date(), STORY_IDS);
+          update(r.state);
+          if (r.bloomed) setScreen({ kind: 'bloom', cardId: r.newCardId });
+        }}
+        onUndo={(task: TaskId) => update(undo(state, task, new Date()))}
+        onOpenZukan={() => setScreen({ kind: 'zukan' })}
+      />
+      {screen.kind === 'bloom' && (
+        <Celebration
+          cardId={screen.cardId}
+          onRead={(id) => setScreen({ kind: 'story', id, back: 'home' })}
+          onClose={() => setScreen(HOME)}
+        />
+      )}
+    </>
   );
 }
