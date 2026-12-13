@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../../src/ui/App';
+import { Lotus } from '../../src/ui/Lotus';
 import { STORAGE_KEY } from '../../src/storage/storage';
 
 beforeEach(() => {
@@ -74,4 +75,42 @@ test('再読み込み（再マウント）しても状態が残る', () => {
   render(<App />);
   expect(screen.getByText('あと 8 つで さくよ！')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /ごはん/ })).toHaveTextContent('✅');
+});
+
+test('ごはん→おふろ→ごはんと続けて押しても、取り消しの確認は出ない', () => {
+  render(<App />);
+  startGame();
+  fireEvent.click(screen.getByRole('button', { name: /ごはん/ }));
+  fireEvent.click(screen.getByRole('button', { name: /おふろ/ }));
+  fireEvent.click(screen.getByRole('button', { name: /ごはん/ }));
+  expect(screen.queryByText('とりけす？')).not.toBeInTheDocument();
+  expect(screen.getByText('あと 7 つで さくよ！')).toBeInTheDocument();
+});
+
+test('午前3時をまたいで戻ってきたら ✅ が消える', () => {
+  vi.setSystemTime(new Date(2026, 11, 13, 10, 0));
+  render(<App />);
+  startGame();
+  fireEvent.click(screen.getByRole('button', { name: /ごはん/ }));
+  expect(screen.getByRole('button', { name: /ごはん/ })).toHaveTextContent('✅');
+  act(() => {
+    vi.setSystemTime(new Date(2026, 11, 14, 4, 0));
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  expect(screen.getByRole('button', { name: /ごはん/ })).not.toHaveTextContent('✅');
+});
+
+test('蓮の絵の名前は め / は / つぼみ / はな', () => {
+  const label = (g: number, b: boolean) => {
+    const { unmount } = render(<Lotus growth={g} blooming={b} />);
+    const l = screen.getByRole('img').getAttribute('aria-label');
+    unmount();
+    return l;
+  };
+  expect([label(0, false), label(3, false), label(6, false), label(8, true)]).toEqual([
+    'め',
+    'は',
+    'つぼみ',
+    'はな',
+  ]);
 });

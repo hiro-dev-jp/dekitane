@@ -18,7 +18,7 @@ export function Lotus({ growth, blooming }: LotusProps) {
       className="lotus"
       viewBox="0 0 200 160"
       role="img"
-      aria-label={'はすの ' + label}
+      aria-label={label}
     >
       <ellipse cx="100" cy="140" rx="90" ry="14" fill="#7ec8e3" />
       {label === 'め' && (

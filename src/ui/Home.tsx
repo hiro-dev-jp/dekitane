@@ -9,7 +9,7 @@ export const TAP_LOCK_MS = 800;
 const TASK_VIEW: Record<TaskId, { icon: string; label: string }> = {
   gohan: { icon: '🍚', label: 'ごはん' },
   ofuro: { icon: '🛁', label: 'おふろ' },
-  neru: { icon: '🛏', label: 'ねるじゅんび' },
+  neru: { icon: '🛏️', label: 'ねるじゅんび' },
 };
 
 interface HomeProps {
@@ -21,14 +21,23 @@ interface HomeProps {
 }
 
 export function Home({ state, blooming, onDone, onUndo, onOpenZukan }: HomeProps) {
-  const [locked, setLocked] = useState<TaskId | null>(null);
+  const [locked, setLocked] = useState<TaskId[]>([]);
   const [confirming, setConfirming] = useState<TaskId | null>(null);
-  const lockRef = useRef<TaskId | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [, setTick] = useState(0);
+  // ボタンごとの連打ロック（別ボタンを押しても解除されない）
+  const lockRef = useRef<Set<TaskId>>(new Set());
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
+    // 日付をまたいだ（午前3時など）あと戻ってきたときに表示を更新する
+    const refresh = () => setTick((n) => n + 1);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    const timers = timersRef.current;
     return () => {
-      if (timerRef.current !== null) clearTimeout(timerRef.current);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+      timers.forEach((t) => clearTimeout(t));
     };
   }, []);
 
@@ -36,20 +45,21 @@ export function Home({ state, blooming, onDone, onUndo, onOpenZukan }: HomeProps
   const done = doneToday(state, new Date());
 
   function lock(task: TaskId) {
-    lockRef.current = task;
-    setLocked(task);
-    if (timerRef.current !== null) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      lockRef.current = null;
-      setLocked(null);
-    }, TAP_LOCK_MS);
+    lockRef.current.add(task);
+    setLocked(Array.from(lockRef.current));
+    timersRef.current.push(
+      setTimeout(() => {
+        lockRef.current.delete(task);
+        setLocked(Array.from(lockRef.current));
+      }, TAP_LOCK_MS),
+    );
   }
 
   function tapTask(task: TaskId) {
-    if (lockRef.current === task) return;
+    if (lockRef.current.has(task)) return;
     lock(task);
     speak(TASK_VIEW[task].label);
-    if (done.indexOf(task) !== -1) {
+    if (doneToday(state, new Date()).indexOf(task) !== -1) {
       setConfirming(task);
       speak('とりけす？');
     } else {
@@ -79,12 +89,14 @@ export function Home({ state, blooming, onDone, onUndo, onOpenZukan }: HomeProps
               key={task}
               type="button"
               className={'big-button task' + (isDone ? ' done' : '')}
-              disabled={locked === task || confirming !== null}
+              disabled={locked.indexOf(task) !== -1 || confirming !== null}
               onClick={() => tapTask(task)}
             >
-              <span className="icon" aria-hidden="true">{v.icon}</span>
-              <span className="label">{v.label}</span>
-              {isDone && <span className="check">✅</span>}
+              <span className="task-inner">
+                <span className="icon" aria-hidden="true">{v.icon}</span>
+                <span className="label">{v.label}</span>
+                {isDone && <span className="check">✅</span>}
+              </span>
             </button>
           );
         })}

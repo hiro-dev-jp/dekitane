@@ -97,10 +97,14 @@ body {
   height: 76px;
   text-align: left;
   padding: 0 16px;
+  display: block;
+}
+.task-inner {
   display: -webkit-flex;
   display: flex;
   -webkit-align-items: center;
   align-items: center;
+  width: 100%;
 }
 .task.done {
   background: #e3f6e3;
