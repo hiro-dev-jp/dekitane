@@ -1,8 +1,10 @@
 name: Deploy to GitHub Pages
 
+# お話がまだ Hiro さんの承認前の下書きなので、今は手動実行だけにしている。
+# Hiroさんがお話を承認したら、下の2行（push: branches: [main]）を戻す。
 on:
-  push:
-    branches: [main]
+  # push:
+  #   branches: [main]
   workflow_dispatch:
 
 permissions:
