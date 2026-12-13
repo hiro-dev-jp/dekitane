@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { initialState, markDone, setFlower, undo, type FlowerId, type GameState, type TaskId } from '../domain/game';
+import { TASKS, awardCard, initialState, markDone, setFlower, undo, type FlowerId, type GameState, type TaskId } from '../domain/game';
 import { STORIES } from '../content/stories';
 import { load, save } from '../storage/storage';
 import { speak } from '../speech/speak';
@@ -7,6 +7,7 @@ import { BtnIcon, ICON } from './BtnIcon';
 import { Home } from './Home';
 import { Flower } from './Flower';
 import { FlowerPicker } from './FlowerPicker';
+import { ParentCheck } from './ParentCheck';
 import { Setup } from './Setup';
 import { StoryView } from './StoryView';
 import { useTapGuard, type TapGuard } from './tapGuard';
@@ -16,66 +17,59 @@ const STORY_IDS = STORIES.map((s) => s.id);
 
 type Screen =
   | { kind: 'home' }
-  | { kind: 'bloom'; cardId: string | null }
+  | { kind: 'bloom' }
+  | { kind: 'parent' }
   | { kind: 'story'; id: string; back: 'pick' | 'zukan' }
   | { kind: 'pick' }
   | { kind: 'zukan' };
 
 const HOME: Screen = { kind: 'home' };
-const ALL_COLLECTED = 'ぜんぶ あつめたね！ ずかんで よみかえせるよ';
+const BLOOM_MESSAGE = 'さいたよ！ おうちのひと に みせてね';
 
-/** 咲いたときのお祝い。新しいカードがあれば「おはなし を よむ」、無ければ全部集め済みの案内 */
+/** 今日の やること が全部できたときのお祝い。お話は おうちの人 の確認のあとで読める */
 function Celebration({
-  cardId,
   flower,
-  onRead,
-  onClose,
+  onAskParent,
+  onLater,
   tap,
 }: {
-  cardId: string | null;
   flower: FlowerId;
-  onRead: (id: string) => void;
-  onClose: () => void;
+  onAskParent: () => void;
+  onLater: () => void;
   tap: TapGuard;
 }) {
-  const message = cardId === null ? 'さいたよ！ ' + ALL_COLLECTED : 'さいたよ！';
   useEffect(() => {
-    speak(message);
-  }, [message]);
+    speak(BLOOM_MESSAGE);
+  }, []);
 
   return (
     <div className="overlay" role="dialog" aria-label="さいたよ！">
       <div className="dialog celebration">
-        <Flower kind={flower} growth={0} blooming={true} />
+        <Flower kind={flower} growth={TASKS.length} total={TASKS.length} blooming={true} />
         <p className="dialog-text">さいたよ！</p>
-        {cardId === null ? (
-          <p className="dialog-note">{ALL_COLLECTED}</p>
-        ) : null}
-        {cardId !== null ? (
-          <button
-            type="button"
-            className="big-button"
-            onClick={tap.guard(() => {
-              speak('おはなし を よむ');
-              onRead(cardId);
-            })}
-          >
-            <BtnIcon symbol={ICON.read} />
-            おはなし を よむ
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="big-button"
-            onClick={tap.guard(() => {
-              speak('とじる');
-              onClose();
-            })}
-          >
-            <BtnIcon symbol={ICON.close} />
-            とじる
-          </button>
-        )}
+        <p className="dialog-note">おうちのひと に みせてね</p>
+        <button
+          type="button"
+          className="big-button"
+          onClick={tap.guard(() => {
+            speak('おうちのひと に みせる');
+            onAskParent();
+          })}
+        >
+          <BtnIcon symbol={ICON.parent} />
+          おうちのひと に みせる
+        </button>
+        <button
+          type="button"
+          className="big-button"
+          onClick={tap.guard(() => {
+            speak('あとで');
+            onLater();
+          })}
+        >
+          <BtnIcon symbol={ICON.close} />
+          あとで
+        </button>
       </div>
     </div>
   );
@@ -128,20 +122,32 @@ export function App() {
         blooming={false}
         tap={tap}
         onDone={(task: TaskId) => {
-          const r = markDone(state, task, new Date(), STORY_IDS);
+          const r = markDone(state, task, new Date());
           update(r.state);
-          if (r.bloomed) setScreen({ kind: 'bloom', cardId: r.newCardId });
+          if (r.bloomed) setScreen({ kind: 'bloom' });
         }}
         onUndo={(task: TaskId) => update(undo(state, task, new Date()))}
         onOpenZukan={() => setScreen({ kind: 'zukan' })}
+        onAskParent={() => setScreen({ kind: 'parent' })}
       />
       {screen.kind === 'bloom' && (
         <Celebration
-          cardId={screen.cardId}
           flower={state.flower}
-          onRead={(id) => setScreen({ kind: 'story', id, back: 'pick' })}
-          onClose={() => setScreen({ kind: 'pick' })}
+          onAskParent={() => setScreen({ kind: 'parent' })}
+          onLater={() => setScreen(HOME)}
           tap={tap}
+        />
+      )}
+      {screen.kind === 'parent' && (
+        <ParentCheck
+          tap={tap}
+          onCancel={() => setScreen(HOME)}
+          onApprove={() => {
+            const r = awardCard(state, new Date(), STORY_IDS);
+            update(r.state);
+            speak('おはなし が とどいたよ');
+            setScreen(r.cardId === null ? HOME : { kind: 'story', id: r.cardId, back: 'pick' });
+          }}
         />
       )}
       {screen.kind === 'pick' && (

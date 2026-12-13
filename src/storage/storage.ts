@@ -17,12 +17,13 @@ function isGameState(v: unknown): v is GameState {
     const list = days[k];
     if (!Array.isArray(list)) return false;
     for (const id of list) {
-      if (TASKS.indexOf(id) === -1) return false;
+      if (typeof id !== 'string') return false;
     }
   }
   if (!Array.isArray(v.cards)) return false;
   for (const c of v.cards) {
     if (!isObject(c) || typeof c.id !== 'string' || typeof c.atTotal !== 'number') return false;
+    if (c.day !== undefined && typeof c.day !== 'string') return false;
   }
   return true;
 }
@@ -37,7 +38,12 @@ export function load(): GameState | null {
     // flower が無い（古いデータ）・知らない値のときは さくら にする
     const f = (data as unknown as Record<string, unknown>).flower;
     const flower: FlowerId = FLOWERS.indexOf(f as FlowerId) !== -1 ? (f as FlowerId) : 'sakura';
-    return { ...data, flower };
+    // 今は無い やること（以前の「ねるじゅんび」など）は 記録から外す
+    const days: GameState['days'] = {};
+    for (const k of Object.keys(data.days)) {
+      days[k] = data.days[k].filter((id) => TASKS.indexOf(id) !== -1);
+    }
+    return { ...data, flower, days };
   } catch (e) {
     return null;
   }

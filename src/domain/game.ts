@@ -1,21 +1,28 @@
 import { dayKey } from './day';
 
-export type TaskId = 'gohan' | 'ofuro' | 'neru';
-export const TASKS: TaskId[] = ['gohan', 'ofuro', 'neru'];
-
-/** 「できた」この回数で1輪咲く */
-export const PER_BLOOM = 9;
+export type TaskId = 'gohan' | 'hamigaki' | 'ofuro' | 'pajama' | 'okatazuke' | 'shitaku' | 'nakayoku';
+/** 1日のやること（並び順＝画面の順）。全部できたら その日の花が咲く */
+export const TASKS: TaskId[] = ['gohan', 'hamigaki', 'ofuro', 'pajama', 'okatazuke', 'shitaku', 'nakayoku'];
 
 export type FlowerId = 'sakura' | 'himawari';
 export const FLOWERS: FlowerId[] = ['sakura', 'himawari'];
+
+export interface Card {
+  id: string;
+  /** もらったときの totalDone（古いデータとの互換のため残す） */
+  atTotal: number;
+  /** もらった日（午前3時区切り）。古いデータには無い */
+  day?: string;
+}
 
 export interface GameState {
   version: 1;
   name: string;
   flower: FlowerId;
+  /** これまでの「できた」の合計（記録用） */
   totalDone: number;
   days: Record<string, TaskId[]>;
-  cards: { id: string; atTotal: number }[];
+  cards: Card[];
 }
 
 export function initialState(name: string, flower: FlowerId): GameState {
@@ -30,37 +37,40 @@ export function doneToday(s: GameState, now: Date): TaskId[] {
   return s.days[dayKey(now)] || [];
 }
 
-export function markDone(
-  s: GameState,
-  task: TaskId,
-  now: Date,
-  storyIds: string[],
-): { state: GameState; bloomed: boolean; newCardId: string | null } {
+/** 今日のやることが全部できたか（＝今日の花が咲いている） */
+export function allDoneToday(s: GameState, now: Date): boolean {
+  const done = doneToday(s, now);
+  return TASKS.every((t) => done.indexOf(t) !== -1);
+}
+
+/** 今日のお話カードを、もうもらったか */
+export function hasCardToday(s: GameState, now: Date): boolean {
+  const key = dayKey(now);
+  return s.cards.some((c) => c.day === key);
+}
+
+/** 全部できたのに、まだおうちの人の承認（お話カード）が済んでいない */
+export function needsApproval(s: GameState, now: Date): boolean {
+  return allDoneToday(s, now) && !hasCardToday(s, now);
+}
+
+export function markDone(s: GameState, task: TaskId, now: Date): { state: GameState; bloomed: boolean } {
   const key = dayKey(now);
   const today = s.days[key] || [];
   if (today.indexOf(task) !== -1) {
-    return { state: s, bloomed: false, newCardId: null };
+    return { state: s, bloomed: false };
   }
-  const totalDone = s.totalDone + 1;
-  const days = { ...s.days, [key]: today.concat(task) };
-  const bloomed = totalDone % PER_BLOOM === 0;
-  let cards = s.cards;
-  let newCardId: string | null = null;
-  if (bloomed) {
-    const owned = s.cards.map((c) => c.id);
-    for (const id of storyIds) {
-      if (owned.indexOf(id) === -1) {
-        newCardId = id;
-        break;
-      }
-    }
-    if (newCardId !== null) {
-      cards = s.cards.concat({ id: newCardId, atTotal: totalDone });
-    }
-  }
-  return { state: { ...s, totalDone, days, cards }, bloomed, newCardId };
+  const state: GameState = {
+    ...s,
+    totalDone: s.totalDone + 1,
+    days: { ...s.days, [key]: today.concat(task) },
+  };
+  // 今日はじめて全部そろった瞬間だけ「咲いた」。カードをもらった後に取り消して押し直しても咲き直さない
+  const bloomed = allDoneToday(state, now) && !hasCardToday(state, now);
+  return { state, bloomed };
 }
 
+/** 今日の「できた」を取り消す。もらったお話カードは取り消さない */
 export function undo(s: GameState, task: TaskId, now: Date): GameState {
   const key = dayKey(now);
   const today = s.days[key] || [];
@@ -69,10 +79,35 @@ export function undo(s: GameState, task: TaskId, now: Date): GameState {
     ...s,
     totalDone: s.totalDone - 1,
     days: { ...s.days, [key]: today.filter((t) => t !== task) },
-    cards: s.cards.filter((c) => c.atTotal !== s.totalDone),
   };
 }
 
-export function growth(s: GameState): number {
-  return s.totalDone % PER_BLOOM;
+/**
+ * 次にもらえるお話。まだ持っていないお話を順番に。全部持っていたら、もらった回数に合わせて1話目から順にくり返す。
+ */
+export function nextStoryId(s: GameState, storyIds: string[]): string | null {
+  if (storyIds.length === 0) return null;
+  const owned = s.cards.map((c) => c.id);
+  for (const id of storyIds) {
+    if (owned.indexOf(id) === -1) return id;
+  }
+  return storyIds[s.cards.length % storyIds.length];
+}
+
+/** おうちの人が承認したら、今日のお話カードを1枚わたす */
+export function awardCard(
+  s: GameState,
+  now: Date,
+  storyIds: string[],
+): { state: GameState; cardId: string | null } {
+  if (!needsApproval(s, now)) return { state: s, cardId: null };
+  const id = nextStoryId(s, storyIds);
+  if (id === null) return { state: s, cardId: null };
+  const cards = s.cards.concat({ id, atTotal: s.totalDone, day: dayKey(now) });
+  return { state: { ...s, cards }, cardId: id };
+}
+
+/** 今日の花の育ち具合（今日できた数） */
+export function growth(s: GameState, now: Date): number {
+  return doneToday(s, now).length;
 }

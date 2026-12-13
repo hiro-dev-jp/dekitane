@@ -16,11 +16,31 @@ test('save したものを load で取り出せる', () => {
   const s = {
     ...initialState('はな', 'sakura'),
     totalDone: 2,
-    days: { '2026-12-12': ['gohan' as const, 'neru' as const] },
-    cards: [{ id: 's1', atTotal: 9 }],
+    days: { '2026-12-12': ['gohan' as const, 'hamigaki' as const] },
+    cards: [{ id: 's1', atTotal: 9 }, { id: 's2', atTotal: 16, day: '2026-12-12' }],
   };
   expect(save(s)).toBe(true);
   expect(load()).toEqual(s);
+});
+
+test('前の版のデータ（ねるじゅんび あり）も読めて、ねるじゅんび は外れる', () => {
+  put({
+    version: 1,
+    name: 'はな',
+    flower: 'sakura',
+    totalDone: 3,
+    days: { '2026-12-12': ['gohan', 'ofuro', 'neru'] },
+    cards: [{ id: 's01', atTotal: 9 }],
+  });
+  const s = load();
+  expect(s).not.toBeNull();
+  expect(s!.days['2026-12-12']).toEqual(['gohan', 'ofuro']);
+  expect(s!.cards).toEqual([{ id: 's01', atTotal: 9 }]);
+});
+
+test('カードの day が文字でなければ null', () => {
+  put({ ...initialState('はな', 'sakura'), cards: [{ id: 's1', atTotal: 1, day: 3 }] });
+  expect(load()).toBeNull();
 });
 
 test('何も無ければ null', () => {
@@ -63,8 +83,13 @@ test('totalDone が整数でなければ null', () => {
   expect(load()).toBeNull();
 });
 
-test('知らないやることIDが days にあれば null', () => {
+test('知らないやることIDは 外して読む（データは消さない）', () => {
   put({ ...initialState('はな', 'sakura'), days: { '2026-12-12': ['gohan', 'bogus'] } });
+  expect(load()!.days).toEqual({ '2026-12-12': ['gohan'] });
+});
+
+test('やることIDが文字でなければ null', () => {
+  put({ ...initialState('はな', 'sakura'), days: { '2026-12-12': ['gohan', 3] } });
   expect(load()).toBeNull();
 });
 

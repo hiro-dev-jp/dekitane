@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PER_BLOOM, TASKS, doneToday, growth, type GameState, type TaskId } from '../domain/game';
+import { TASKS, allDoneToday, doneToday, needsApproval, type GameState, type TaskId } from '../domain/game';
 import { STORIES } from '../content/stories';
 import { speak } from '../speech/speak';
 import { BtnIcon, ICON } from './BtnIcon';
@@ -11,10 +11,14 @@ const STORY_IDS = STORIES.map((s) => s.id);
 /** 押した直後にボタンを無効にしておく時間（連打防止） */
 export const TAP_LOCK_MS = 800;
 
-const TASK_VIEW: Record<TaskId, { icon: string; label: string }> = {
+export const TASK_VIEW: Record<TaskId, { icon: string; label: string }> = {
   gohan: { icon: '🍚', label: 'ごはん' },
+  hamigaki: { icon: '😁', label: 'はみがき' },
   ofuro: { icon: '🛁', label: 'おふろ' },
-  neru: { icon: '🛏️', label: 'ねるじゅんび' },
+  pajama: { icon: '👕', label: 'パジャマ に きがえ' },
+  okatazuke: { icon: '📦', label: 'おかたづけ' },
+  shitaku: { icon: '🎒', label: 'あした の したく' },
+  nakayoku: { icon: '🤝', label: 'なかよく できた' },
 };
 
 interface HomeProps {
@@ -23,10 +27,12 @@ interface HomeProps {
   onDone: (task: TaskId) => void;
   onUndo: (task: TaskId) => void;
   onOpenZukan: () => void;
+  /** 全部できたあと「おうちのひと に みせる」を押したとき */
+  onAskParent: () => void;
   tap?: TapGuard;
 }
 
-export function Home({ state, blooming, onDone, onUndo, onOpenZukan, tap = NO_TAP_GUARD }: HomeProps) {
+export function Home({ state, blooming, onDone, onUndo, onOpenZukan, onAskParent, tap = NO_TAP_GUARD }: HomeProps) {
   const [locked, setLocked] = useState<TaskId[]>([]);
   const [confirming, setConfirming] = useState<TaskId | null>(null);
   const [, setTick] = useState(0);
@@ -47,10 +53,13 @@ export function Home({ state, blooming, onDone, onUndo, onOpenZukan, tap = NO_TA
     };
   }, []);
 
-  const g = growth(state);
-  // お話が無いカードは数えない（ずかんの枠と数を合わせる）
-  const collected = state.cards.filter((c) => STORY_IDS.indexOf(c.id) !== -1).length;
-  const done = doneToday(state, new Date());
+  const now = new Date();
+  // お話が無いカードは数えない（ずかんの枠と数を合わせる）。同じお話を2回もらっても1まい
+  const collected = STORY_IDS.filter((id) => state.cards.some((c) => c.id === id)).length;
+  const done = doneToday(state, now);
+  const bloomedToday = allDoneToday(state, now);
+  const waiting = needsApproval(state, now);
+  const left = TASKS.length - done.length;
 
   function lock(task: TaskId) {
     lockRef.current.add(task);
@@ -89,9 +98,22 @@ export function Home({ state, blooming, onDone, onUndo, onOpenZukan, tap = NO_TA
   return (
     <main className="screen home">
       <section className="flower-area">
-        <Flower kind={state.flower} growth={g} blooming={blooming} />
-        <p className="remaining">{'あと ' + (PER_BLOOM - g) + ' つで さくよ！'}</p>
+        <Flower kind={state.flower} growth={done.length} total={TASKS.length} blooming={blooming || bloomedToday} />
+        <p className="remaining">{bloomedToday ? 'きょう の はな が さいたよ！' : 'あと ' + left + ' つで さくよ！'}</p>
       </section>
+      {waiting && (
+        <button
+          type="button"
+          className="big-button parent-button"
+          onClick={tap.guard(() => {
+            speak('おうちのひと に みせてね');
+            onAskParent();
+          })}
+        >
+          <BtnIcon symbol={ICON.parent} />
+          おうちのひと に みせる
+        </button>
+      )}
       <section className="tasks">
         {TASKS.map((task) => {
           const v = TASK_VIEW[task];

@@ -1,16 +1,18 @@
-// 育てる花の絵。段階は 0–2 め、3–5 は、6–8 つぼみ。blooming のときは はな。
+// 育てる花の絵。今日できた数(growth) が total の 1/3 未満は め、2/3 未満は は、それ以上は つぼみ。blooming のときは はな。
 import type { FlowerId } from '../domain/game';
 
 interface FlowerProps {
   kind: FlowerId;
   growth: number;
+  /** 咲くまでの数（1日のやることの数） */
+  total: number;
   blooming: boolean;
 }
 
-function stageLabel(growth: number, blooming: boolean): string {
+export function stageLabel(growth: number, total: number, blooming: boolean): string {
   if (blooming) return 'はな';
-  if (growth >= 6) return 'つぼみ';
-  if (growth >= 3) return 'は';
+  if (growth * 3 >= total * 2) return 'つぼみ';
+  if (growth * 3 >= total) return 'は';
   return 'め';
 }
 
@@ -126,8 +128,8 @@ function Himawari({ label }: { label: string }) {
   );
 }
 
-export function Flower({ kind, growth, blooming }: FlowerProps) {
-  const label = stageLabel(growth, blooming);
+export function Flower({ kind, growth, total, blooming }: FlowerProps) {
+  const label = stageLabel(growth, total, blooming);
   return (
     <svg
       className="flower"

@@ -89,18 +89,25 @@ body {
   flex: 1 1 auto;
   display: -webkit-flex;
   display: flex;
-  -webkit-flex-direction: column;
-  flex-direction: column;
-  -webkit-justify-content: space-around;
-  justify-content: space-around;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-align-content: space-around;
+  align-content: space-around;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
 }
+/* やること は 2列。数が奇数のときは 最後の1つを横いっぱいにする */
 .task {
   position: relative;
-  width: 100%;
-  height: 76px;
+  width: 49%;
+  height: 64px;
+  margin: 3px 0;
   text-align: left;
-  padding: 0 16px;
+  padding: 0 6px;
   display: block;
+}
+.task:last-child:nth-child(odd) {
+  width: 100%;
 }
 .task-inner {
   display: -webkit-flex;
@@ -114,17 +121,22 @@ body {
   border-color: #6fbf5b;
 }
 .task .icon {
-  font-size: 36px;
-  margin-right: 12px;
+  font-size: 26px;
+  margin-right: 4px;
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
 }
 .task .label {
   -webkit-flex: 1 1 auto;
   flex: 1 1 auto;
-  font-size: 24px;
+  font-size: 17px;
+  line-height: 1.15;
   font-weight: bold;
 }
 .task .check {
-  font-size: 32px;
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+  font-size: 22px;
   -webkit-animation: check-pop 300ms ease-out;
   animation: check-pop 300ms ease-out;
 }
@@ -339,4 +351,90 @@ body {
 }
 .dialog .picker-button {
   white-space: normal;
+}
+
+/* 小さい画面（iPhone 5 など）では 花を少し小さくして やること を全部見せる */
+@media (max-height: 640px) {
+  .home .flower {
+    height: 120px;
+  }
+  .remaining {
+    font-size: 19px;
+    margin: 2px 0 4px;
+  }
+  .task {
+    height: 56px;
+  }
+  .zukan-button {
+    height: 56px;
+  }
+}
+
+.parent-button {
+  width: 100%;
+  height: 56px;
+  margin-bottom: 4px;
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+  background: #ffe3ef;
+  border-color: #ee86ab;
+  -webkit-animation: check-pop 400ms ease-out;
+  animation: check-pop 400ms ease-out;
+}
+
+/* おうちの方の確認（かけ算） */
+.parent-check {
+  width: 300px;
+  padding: 12px 16px;
+}
+.parent-lead {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 0 0 2px;
+}
+.parent-note {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+.parent-problem {
+  font-size: 30px;
+  font-weight: bold;
+  margin: 0;
+}
+.parent-answer {
+  font-size: 30px;
+  font-weight: bold;
+  min-height: 40px;
+  margin: 2px 0 4px;
+  border-bottom: 3px solid #7ec8e3;
+}
+.parent-wrong {
+  font-size: 14px;
+  color: #c0392b;
+  margin: 0 0 4px;
+}
+.keypad {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+.keypad-key {
+  width: 32%;
+  height: 44px;
+  margin: 2px 0;
+  font-size: 20px;
+  font-family: inherit;
+  color: #2d4a3e;
+  background: #f4f8f6;
+  border: 2px solid #b7cfc4;
+  border-radius: 12px;
+  touch-action: manipulation;
+}
+.keypad-ok {
+  background: #e3f6e3;
+  border-color: #6fbf5b;
+  font-weight: bold;
 }

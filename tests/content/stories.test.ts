@@ -2,18 +2,19 @@
 import { STORIES } from '../../src/content/stories';
 import { validateStories } from '../../src/domain/stories';
 
-test('STORIES は10話で、validateStories のエラーが0件', () => {
-  expect(STORIES).toHaveLength(10);
+test('STORIES は22話で、validateStories のエラーが0件', () => {
+  expect(STORIES).toHaveLength(22);
   expect(validateStories(STORIES)).toEqual([]);
 });
 
-test('id は s01〜s10 の順で重複していない', () => {
-  expect(STORIES.map((s) => s.id)).toEqual(['s01', 's02', 's03', 's04', 's05', 's06', 's07', 's08', 's09', 's10']);
+test('並びは s21・s22 が先頭、そのあと s01〜s20。id は重複しない', () => {
+  const rest = Array.from({ length: 20 }, (_, i) => 's' + (i < 9 ? '0' : '') + (i + 1));
+  expect(STORIES.map((s) => s.id)).toEqual(['s21', 's22'].concat(rest));
 });
 
-test('theme が「しょうじき」の話が最初の3話の中に1話以上ある', () => {
+test('theme が「しょうじき」の話が最初の4話の中に1話以上ある', () => {
   expect(STORIES.some((s) => s.theme === 'しょうじき')).toBe(true);
-  expect(STORIES.slice(0, 3).some((s) => s.theme === 'しょうじき')).toBe(true);
+  expect(STORIES.slice(0, 4).some((s) => s.theme === 'しょうじき')).toBe(true);
 });
 
 test('お話はすべて新しく書いた日常の話（source は other）', () => {

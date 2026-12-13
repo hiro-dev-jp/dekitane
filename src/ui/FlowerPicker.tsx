@@ -36,7 +36,7 @@ export function FlowerPicker({ title, onPick, tap = NO_TAP_GUARD }: FlowerPicker
             })}
           >
             <span className="picker-art" aria-hidden="true">
-              <Flower kind={f} growth={0} blooming={true} />
+              <Flower kind={f} growth={0} total={1} blooming={true} />
             </span>
             <span className="picker-name">{FLOWER_NAME[f]}</span>
           </button>

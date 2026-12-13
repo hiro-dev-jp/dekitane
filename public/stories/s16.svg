@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#3e4a72"/>
+  <circle cx="160" cy="38" r="16" fill="#fff1b8"/>
+  <circle cx="167" cy="33" r="14" fill="#3e4a72"/>
+  <circle cx="40" cy="30" r="2" fill="#fff1b8"/>
+  <circle cx="96" cy="24" r="2" fill="#fff1b8"/>
+  <rect x="66.4" y="116.0" width="27.2" height="24.0" rx="9.6" fill="#f2c9a0"/>
+  <polygon points="64.8,100.8 68.0,82.4 78.4,93.6" fill="#ee9f5c"/>
+  <polygon points="95.2,100.8 92.0,82.4 81.6,93.6" fill="#ee9f5c"/>
+  <circle cx="80.0" cy="104.0" r="16.0" fill="#ee9f5c"/>
+  <ellipse cx="80.0" cy="111.2" rx="8.8" ry="6.1" fill="#fff4e6"/>
+  <circle cx="80.0" cy="108.8" r="1.6" fill="#5a4a42"/>
+  <circle cx="74.9" cy="103.2" r="1.4" fill="#5a4a42"/>
+  <circle cx="85.1" cy="103.2" r="1.4" fill="#5a4a42"/>
+  <circle cx="72.6" cy="108.8" r="2.2" fill="#f4b6b6"/>
+  <circle cx="87.4" cy="108.8" r="2.2" fill="#f4b6b6"/>
+  <rect x="103.3" y="112.5" width="37.4" height="33.0" rx="13.2" fill="#c9b8e6"/>
+  <polygon points="101.1,91.6 105.5,66.3 119.8,81.7" fill="#ee9f5c"/>
+  <polygon points="142.9,91.6 138.5,66.3 124.2,81.7" fill="#ee9f5c"/>
+  <circle cx="122.0" cy="96.0" r="22.0" fill="#ee9f5c"/>
+  <ellipse cx="122.0" cy="105.9" rx="12.1" ry="8.4" fill="#fff4e6"/>
+  <circle cx="122.0" cy="102.6" r="2.2" fill="#5a4a42"/>
+  <circle cx="115.0" cy="94.9" r="2.0" fill="#5a4a42"/>
+  <circle cx="129.0" cy="94.9" r="2.0" fill="#5a4a42"/>
+  <circle cx="111.8" cy="102.6" r="3.1" fill="#f4b6b6"/>
+  <circle cx="132.2" cy="102.6" r="3.1" fill="#f4b6b6"/>
+  <rect x="12" y="128" width="176" height="60" rx="16" fill="#9cc7e8"/>
+  <rect x="12" y="128" width="176" height="14" rx="7" fill="#b9d8ef"/>
+</svg>

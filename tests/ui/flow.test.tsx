@@ -1,7 +1,9 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { App } from '../../src/ui/App';
 import { STORAGE_KEY } from '../../src/storage/storage';
 import { STORIES } from '../../src/content/stories';
+import { TASKS } from '../../src/domain/game';
+import { dayKey } from '../../src/domain/day';
 
 // speak モジュールは差し替えず、偽の speechSynthesis で実際の呼び出し順を見る
 let log: string[];
@@ -14,6 +16,19 @@ class FakeUtterance {
   constructor(text: string) {
     this.text = text;
   }
+}
+
+/** ごはん 以外 の今日のやることが済んだ状態（ごはん を押すと咲く） */
+function almostDays(): Record<string, string[]> {
+  return { [dayKey(new Date())]: TASKS.filter((t) => t !== 'gohan') };
+}
+
+/** かけ算の問題を読んで 答えを入れて OK を押す */
+function answerParent(correct = true) {
+  const m = /(\d+) × (\d+)/.exec(screen.getByTestId('problem').textContent || '')!;
+  const ans = Number(m[1]) * Number(m[2]) + (correct ? 0 : 1);
+  for (const d of String(ans)) fireEvent.click(screen.getByRole('button', { name: d }));
+  fireEvent.click(screen.getByRole('button', { name: 'OK' }));
 }
 
 function seed(totalDone: number, cardIds: string[], days: Record<string, string[]> = {}) {
@@ -62,7 +77,7 @@ afterEach(() => {
 });
 
 test('おはなしの「とじる」は最後に「とじる」と読み上げる（後片付けで消えない）', () => {
-  seed(9, ['s01']);
+  seed(9, [STORIES[0].id]);
   render(<App />);
   click(/ずかん/);
   wait();
@@ -93,10 +108,10 @@ test('はじめて「できた」を押すと「ごはん できた！」と読�
 });
 
 test('咲くときはお祝いの読み上げが最後に残る', () => {
-  seed(8, []);
+  seed(6, [], almostDays());
   render(<App />);
   click(/ごはん/);
-  expect(lastSpoken()).toBe('さいたよ！');
+  expect(lastSpoken()).toBe('さいたよ！ おうちのひと に みせてね');
 });
 
 test('ダイアログの「はい」直後の2回目のタップでは、もう一度「できた」にならない', () => {
@@ -107,13 +122,13 @@ test('ダイアログの「はい」直後の2回目のタップでは、もう�
   click(/ごはん/); // とりけす？ が出る
   wait();
   click('はい'); // 取り消し
-  expect(screen.getByText('あと 9 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 7 つで さくよ！')).toBeInTheDocument();
   // 同じ場所をすぐもう一度押しても、下のごはんには届かない
   fireEvent.click(screen.getByRole('button', { name: /ごはん/ }));
-  expect(screen.getByText('あと 9 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 7 つで さくよ！')).toBeInTheDocument();
   wait();
   click(/ごはん/);
-  expect(screen.getByText('あと 8 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 6 つで さくよ！')).toBeInTheDocument();
 });
 
 test('とりけす？ が出た直後の「はい」の位置への2回目のタップは無視される', () => {
@@ -138,17 +153,17 @@ test('ずかんを素早く2回押しても、ホームに戻らない', () => {
   expect(screen.getByRole('button', { name: 'もどる' })).toBeInTheDocument();
   wait();
   click('もどる');
-  expect(screen.getByText('あと 9 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 7 つで さくよ！')).toBeInTheDocument();
 });
 
-test('お祝いの「とじる」も、咲いた直後の2回目のタップでは閉じない', () => {
-  seed(89, STORIES.map((s) => s.id));
+test('お祝いの「あとで」も、咲いた直後の2回目のタップでは閉じない', () => {
+  seed(6, [], almostDays());
   render(<App />);
   click(/ごはん/);
-  fireEvent.click(screen.getByRole('button', { name: 'とじる' }));
+  fireEvent.click(screen.getByRole('button', { name: 'あとで' }));
   expect(screen.getByText('さいたよ！')).toBeInTheDocument();
   wait();
-  click('とじる');
+  click('あとで');
   expect(screen.queryByText('さいたよ！')).not.toBeInTheDocument();
 });
 
@@ -164,7 +179,7 @@ test('ずかんの「？」を押すと「まだ」と読み、何も開かな�
 });
 
 test('ずかんの枚数は、お話があるカードだけ数える', () => {
-  seed(18, ['s01', 'ghost']);
+  seed(18, [STORIES[0].id, 'ghost']);
   render(<App />);
   expect(screen.getByText('ずかん 1まい')).toBeInTheDocument();
 });
@@ -180,12 +195,17 @@ function flowerKind(): string | null {
   return document.querySelector('.flower-area svg')!.getAttribute('data-kind');
 }
 
-test('9回目で咲く → お話 → とじる → えらぶ画面。ひまわりを選ぶと保存される', () => {
-  seed(8, []);
+test('全部できる → おうちの人がかけ算に正解 → お話 → とじる → えらぶ画面。ひまわりを選ぶと保存される', () => {
+  seed(6, [], almostDays());
   render(<App />);
   click(/ごはん/);
   wait();
-  click('おはなし を よむ');
+  fireEvent.click(within(screen.getByRole('dialog', { name: 'さいたよ！' })).getByRole('button', { name: 'おうちのひと に みせる' }));
+  expect(screen.getByRole('dialog', { name: 'おうちの方へ' })).toBeInTheDocument();
+  // 子どもに答えが聞こえないよう、問題は読み上げない
+  expect(log.some((l) => l.indexOf('×') !== -1)).toBe(false);
+  answerParent();
+  expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
   wait();
   click('とじる');
   expect(screen.getByRole('dialog', { name: 'つぎ は どの はな に する？' })).toBeInTheDocument();
@@ -198,23 +218,69 @@ test('9回目で咲く → お話 → とじる → えらぶ画面。ひまわ�
   expect(lastSpoken()).toBe('ひまわり');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(flowerKind()).toBe('himawari');
-  expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).flower).toBe('himawari');
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+  expect(saved.flower).toBe('himawari');
+  expect(saved.cards).toHaveLength(1);
+  // 承認が済んだので ボタンは消え、ずかん は1まい
+  expect(screen.queryByRole('button', { name: /おうちのひと に みせる/ })).toBeNull();
+  expect(screen.getByText('ずかん 1まい')).toBeInTheDocument();
+  expect(screen.getByText('きょう の はな が さいたよ！')).toBeInTheDocument();
 });
 
-test('全部あつめたあとに咲いても、お祝いを閉じるとえらぶ画面が出る', () => {
-  seed(89, STORIES.map((s) => s.id));
+test('かけ算をまちがえると お話は開かず、別の問題になる', () => {
+  seed(6, [], almostDays());
   render(<App />);
   click(/ごはん/);
   wait();
+  fireEvent.click(within(screen.getByRole('dialog', { name: 'さいたよ！' })).getByRole('button', { name: 'おうちのひと に みせる' }));
+  const before = screen.getByTestId('problem').textContent;
+  answerParent(false);
+  expect(screen.getByText('ちがいます。べつの問題です。')).toBeInTheDocument();
+  expect(screen.getByRole('dialog', { name: 'おうちの方へ' })).toBeInTheDocument();
+  expect(screen.queryByText(STORIES[0].title)).toBeNull();
+  expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).cards).toEqual([]);
+  // 同じ問題が続くこともあるが、答えは毎回問題から計算し直す
+  expect(typeof before).toBe('string');
+  answerParent();
+  expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
+});
+
+test('「あとで」にしても、ホームの「おうちのひと に みせる」からあとで承認できる', () => {
+  seed(6, [], almostDays());
+  render(<App />);
+  click(/ごはん/);
+  wait();
+  click('あとで');
+  wait();
+  expect(screen.getByText('きょう の はな が さいたよ！')).toBeInTheDocument();
+  click(/おうちのひと に みせる/);
+  wait();
+  click('あとで'); // かけ算の画面も「あとで」で閉じられる
+  expect(screen.queryByRole('dialog')).toBeNull();
+  wait();
+  click(/おうちのひと に みせる/);
+  answerParent();
+  expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
+});
+
+test('全部あつめたあとも、承認すると 1話目からもう一度読める', () => {
+  seed(6, STORIES.map((s) => s.id), almostDays());
+  render(<App />);
+  click(/ごはん/);
+  wait();
+  fireEvent.click(within(screen.getByRole('dialog', { name: 'さいたよ！' })).getByRole('button', { name: 'おうちのひと に みせる' }));
+  answerParent();
+  expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
+  wait();
   click('とじる');
   wait();
-  expect(screen.getByRole('dialog', { name: 'つぎ は どの はな に する？' })).toBeInTheDocument();
   click('さくら');
   expect(flowerKind()).toBe('sakura');
+  expect(screen.getByText('ずかん ' + STORIES.length + 'まい')).toBeInTheDocument();
 });
 
 test('ずかんから お話を開いて閉じても、えらぶ画面は出ない', () => {
-  seed(9, ['s01']);
+  seed(9, [STORIES[0].id]);
   render(<App />);
   click(/ずかん/);
   wait();
@@ -224,4 +290,19 @@ test('ずかんから お話を開いて閉じても、えらぶ画面は出な�
   wait();
   click('もどる');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('かけ算の数字とOKを 続けてすばやく押しても 正しく答え合わせする', () => {
+  seed(6, [], almostDays());
+  render(<App />);
+  click(/ごはん/);
+  wait();
+  fireEvent.click(within(screen.getByRole('dialog', { name: 'さいたよ！' })).getByRole('button', { name: 'おうちのひと に みせる' }));
+  const m = /(\d+) × (\d+)/.exec(screen.getByTestId('problem').textContent || '')!;
+  const keys = String(Number(m[1]) * Number(m[2])).split('').concat('OK');
+  const buttons = keys.map((k) => screen.getByRole('button', { name: k }));
+  act(() => {
+    buttons.forEach((b) => b.click());
+  });
+  expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
 });
