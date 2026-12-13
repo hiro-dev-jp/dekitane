@@ -1,12 +1,12 @@
 // vite build の後に実行し、dist/ の全ファイルを列挙した AppCache（iOS 10 用）を出力する。
-// - パスはページからの相対（先頭スラッシュ無し）にして、/hasunohana/ 配下でも解決できるようにする。
+// - パスはページからの相対（先頭スラッシュ無し）にして、/dekitane/ 配下でも解決できるようにする。
 // - sw.js / workbox-*.js は載せない。iOS 10 では Service Worker が使えず無駄なうえ、
 //   AppCache でキャッシュすると SW の更新が混乱するため。
 import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const dist = join(process.cwd(), 'dist');
-const NAME = 'hasunohana.appcache';
+const NAME = 'dekitane.appcache';
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((n) => {

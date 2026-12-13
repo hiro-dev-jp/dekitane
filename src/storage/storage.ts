@@ -1,6 +1,6 @@
 import { FLOWERS, TASKS, type FlowerId, type GameState } from '../domain/game';
 
-export const STORAGE_KEY = 'hasunohana:v1';
+export const STORAGE_KEY = 'dekitane:v1';
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);

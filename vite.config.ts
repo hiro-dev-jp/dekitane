@@ -6,7 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   // GitHub Pages のリポジトリ名。お話の絵などは相対パスなのでこの配下で解決される。
-  base: '/hasunohana/',
+  base: '/dekitane/',
   plugins: [
     react(),
     // iOS 10 の Safari 向けに ES5 変換 + polyfill の legacy バンドルを出す
@@ -20,8 +20,8 @@ export default defineConfig({
         navigateFallback: 'index.html',
       },
       manifest: {
-        name: 'はすのはな',
-        short_name: 'はすのはな',
+        name: 'できたね',
+        short_name: 'できたね',
         lang: 'ja',
         display: 'standalone',
         orientation: 'portrait',

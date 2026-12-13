@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const dist = join(process.cwd(), 'dist');
-const cacheFile = join(dist, 'hasunohana.appcache');
+const cacheFile = join(dist, 'dekitane.appcache');
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -30,5 +30,5 @@ test('legacy バンドル（-legacy- を含むファイル名）が出力され�
 });
 
 test('index.html に manifest 属性がある', () => {
-  expect(readFileSync(join(dist, 'index.html'), 'utf8')).toMatch(/<html[^>]*manifest="hasunohana\.appcache"/);
+  expect(readFileSync(join(dist, 'index.html'), 'utf8')).toMatch(/<html[^>]*manifest="dekitane\.appcache"/);
 });

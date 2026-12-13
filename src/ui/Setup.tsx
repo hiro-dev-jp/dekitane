@@ -16,7 +16,7 @@ export function Setup({ onStart }: SetupProps) {
   const trimmed = name.trim();
   return (
     <main className="screen setup">
-      <h1 className="title">はすのはな</h1>
+      <h1 className="title">できたね</h1>
       <label className="setup-label" htmlFor="name">
         おなまえを いれてね
       </label>
