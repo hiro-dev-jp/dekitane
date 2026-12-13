@@ -1,0 +1,50 @@
+import { TASKS, type GameState } from '../domain/game';
+
+export const STORAGE_KEY = 'hasunohana:v1';
+
+function isObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function isGameState(v: unknown): v is GameState {
+  if (!isObject(v) || v.version !== 1) return false;
+  if (typeof v.name !== 'string') return false;
+  const t = v.totalDone;
+  if (typeof t !== 'number' || !isFinite(t) || t < 0 || Math.floor(t) !== t) return false;
+  if (!isObject(v.days)) return false;
+  const days = v.days;
+  for (const k of Object.keys(days)) {
+    const list = days[k];
+    if (!Array.isArray(list)) return false;
+    for (const id of list) {
+      if (TASKS.indexOf(id) === -1) return false;
+    }
+  }
+  if (!Array.isArray(v.cards)) return false;
+  for (const c of v.cards) {
+    if (!isObject(c) || typeof c.id !== 'string' || typeof c.atTotal !== 'number') return false;
+  }
+  return true;
+}
+
+/** 無い・壊れている・読めない場合は null（投げない） */
+export function load(): GameState | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw === null) return null;
+    const data: unknown = JSON.parse(raw);
+    return isGameState(data) ? data : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+/** 保存できなければ false（投げない） */
+export function save(s: GameState): boolean {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
