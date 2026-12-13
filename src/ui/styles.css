@@ -275,3 +275,11 @@ body {
   -webkit-flex: 0 0 auto;
   flex: 0 0 auto;
 }
+.story-title,
+.story-body,
+.story-question,
+.zukan-name {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}

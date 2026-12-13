@@ -33,6 +33,7 @@ export function StoryView({ story, onClose }: StoryViewProps) {
           onClick={() => {
             stopSpeaking();
             onClose();
+            speak('とじる');
           }}
         >
           とじる

@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../../src/ui/App';
 import { STORAGE_KEY } from '../../src/storage/storage';
 import { STORIES } from '../../src/content/stories';
-import { speak } from '../../src/speech/speak';
+import { speak, stopSpeaking } from '../../src/speech/speak';
+import { StoryView } from '../../src/ui/StoryView';
 
 vi.mock('../../src/speech/speak', () => ({ speak: vi.fn(), stopSpeaking: vi.fn() }));
 
@@ -27,6 +28,7 @@ function seed(totalDone: number, cardIds: string[]) {
 beforeEach(() => {
   localStorage.clear();
   vi.mocked(speak).mockClear();
+  vi.mocked(stopSpeaking).mockClear();
 });
 
 test('9回目の完了でお祝いが出て、1話目のタイトルが表示される', () => {
@@ -66,7 +68,7 @@ test('ずかんから開いた話で「きく」を押すと speak が呼ばれ�
   seed(9, ['s01']);
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: /ずかん/ }));
-  fireEvent.click(screen.getByRole('button', { name: new RegExp(STORIES[0].title) }));
+  fireEvent.click(screen.getByRole('button', { name: (n) => n.indexOf(STORIES[0].title) !== -1 }));
   fireEvent.click(screen.getByRole('button', { name: 'きく' }));
   expect(speak).toHaveBeenCalledWith(
     STORIES[0].body + ' ' + STORIES[0].question,
@@ -74,4 +76,16 @@ test('ずかんから開いた話で「きく」を押すと speak が呼ばれ�
   );
   fireEvent.click(screen.getByRole('button', { name: 'とじる' }));
   expect(screen.getByRole('button', { name: 'もどる' })).toBeInTheDocument();
+});
+
+test('とじる は読み上げを止めて閉じ、「とじる」と読む。外れると止める', () => {
+  const onClose = vi.fn();
+  const { unmount } = render(<StoryView story={STORIES[0]} onClose={onClose} />);
+  fireEvent.click(screen.getByRole('button', { name: 'とじる' }));
+  expect(stopSpeaking).toHaveBeenCalled();
+  expect(onClose).toHaveBeenCalled();
+  expect(speak).toHaveBeenCalledWith('とじる');
+  vi.mocked(stopSpeaking).mockClear();
+  unmount();
+  expect(stopSpeaking).toHaveBeenCalled();
 });
