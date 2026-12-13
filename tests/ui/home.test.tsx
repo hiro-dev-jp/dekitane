@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../../src/ui/App';
-import { Lotus } from '../../src/ui/Lotus';
+import { Flower } from '../../src/ui/Flower';
+import { FLOWERS } from '../../src/domain/game';
 import { STORAGE_KEY } from '../../src/storage/storage';
 
 beforeEach(() => {
@@ -11,9 +12,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function startGame(name = 'はな') {
+function startGame(name = 'はな', flower = 'さくら') {
   fireEvent.change(screen.getByRole('textbox'), { target: { value: name } });
   fireEvent.click(screen.getByRole('button', { name: /はじめる/ }));
+  act(() => {
+    vi.advanceTimersByTime(500);
+  });
+  fireEvent.click(screen.getByRole('button', { name: flower }));
 }
 
 function pass() {
@@ -101,17 +106,37 @@ test('午前3時をまたいで戻ってきたら ✅ が消える', () => {
   expect(screen.getByRole('button', { name: /ごはん/ })).not.toHaveTextContent('✅');
 });
 
-test('蓮の絵の名前は め / は / つぼみ / はな', () => {
-  const label = (g: number, b: boolean) => {
-    const { unmount } = render(<Lotus growth={g} blooming={b} />);
-    const l = screen.getByRole('img').getAttribute('aria-label');
+test('はなの絵の名前は め / は / つぼみ / はな（どちらの花でも）', () => {
+  const label = (k: 'sakura' | 'himawari', g: number, b: boolean) => {
+    const { unmount } = render(<Flower kind={k} growth={g} blooming={b} />);
+    const img = screen.getByRole('img');
+    const l = img.getAttribute('aria-label');
+    expect(img.getAttribute('data-kind')).toBe(k);
     unmount();
     return l;
   };
-  expect([label(0, false), label(3, false), label(6, false), label(8, true)]).toEqual([
-    'め',
-    'は',
-    'つぼみ',
-    'はな',
-  ]);
+  FLOWERS.forEach((k) => {
+    expect([label(k, 0, false), label(k, 3, false), label(k, 6, false), label(k, 8, true)]).toEqual([
+      'め',
+      'は',
+      'つぼみ',
+      'はな',
+    ]);
+  });
+});
+
+test('はじめる だけでは始まらず、はなを えらぶと Home になる', () => {
+  render(<App />);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'はな' } });
+  fireEvent.click(screen.getByRole('button', { name: /はじめる/ }));
+  expect(screen.getByRole('dialog', { name: 'どの はな を そだてる？' })).toBeInTheDocument();
+  expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  // 出た直後の重なったタップでは えらべない
+  fireEvent.click(screen.getByRole('button', { name: 'ひまわり' }));
+  expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  pass();
+  fireEvent.click(screen.getByRole('button', { name: 'ひまわり' }));
+  expect(screen.getByText('あと 9 つで さくよ！')).toBeInTheDocument();
+  expect(document.querySelector('.flower-area svg')!.getAttribute('data-kind')).toBe('himawari');
+  expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).flower).toBe('himawari');
 });

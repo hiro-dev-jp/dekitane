@@ -175,3 +175,53 @@ test('ボタンの絵は読み上げ名に入らず、見た目にはある', ()
   const zukan = screen.getByRole('button', { name: 'ずかん 0まい' });
   expect(zukan.textContent).toContain('📚');
 });
+
+function flowerKind(): string | null {
+  return document.querySelector('.flower-area svg')!.getAttribute('data-kind');
+}
+
+test('9回目で咲く → お話 → とじる → えらぶ画面。ひまわりを選ぶと保存される', () => {
+  seed(8, []);
+  render(<App />);
+  click(/ごはん/);
+  wait();
+  click('おはなし を よむ');
+  wait();
+  click('とじる');
+  expect(screen.getByRole('dialog', { name: 'つぎ は どの はな に する？' })).toBeInTheDocument();
+  expect(lastSpoken()).toBe('つぎ は どの はな に する？');
+  // 出た直後の2回目のタップでは えらべない
+  fireEvent.click(screen.getByRole('button', { name: 'ひまわり' }));
+  expect(screen.getByRole('dialog', { name: 'つぎ は どの はな に する？' })).toBeInTheDocument();
+  wait();
+  click('ひまわり');
+  expect(lastSpoken()).toBe('ひまわり');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(flowerKind()).toBe('himawari');
+  expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).flower).toBe('himawari');
+});
+
+test('全部あつめたあとに咲いても、お祝いを閉じるとえらぶ画面が出る', () => {
+  seed(89, STORIES.map((s) => s.id));
+  render(<App />);
+  click(/ごはん/);
+  wait();
+  click('とじる');
+  wait();
+  expect(screen.getByRole('dialog', { name: 'つぎ は どの はな に する？' })).toBeInTheDocument();
+  click('さくら');
+  expect(flowerKind()).toBe('sakura');
+});
+
+test('ずかんから お話を開いて閉じても、えらぶ画面は出ない', () => {
+  seed(9, ['s01']);
+  render(<App />);
+  click(/ずかん/);
+  wait();
+  click((n) => n.indexOf(STORIES[0].title) !== -1);
+  wait();
+  click('とじる');
+  wait();
+  click('もどる');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});

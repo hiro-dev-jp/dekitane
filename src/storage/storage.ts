@@ -1,4 +1,4 @@
-import { TASKS, type GameState } from '../domain/game';
+import { FLOWERS, TASKS, type FlowerId, type GameState } from '../domain/game';
 
 export const STORAGE_KEY = 'hasunohana:v1';
 
@@ -33,7 +33,11 @@ export function load(): GameState | null {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw === null) return null;
     const data: unknown = JSON.parse(raw);
-    return isGameState(data) ? data : null;
+    if (!isGameState(data)) return null;
+    // flower が無い（古いデータ）・知らない値のときは さくら にする
+    const f = (data as unknown as Record<string, unknown>).flower;
+    const flower: FlowerId = FLOWERS.indexOf(f as FlowerId) !== -1 ? (f as FlowerId) : 'sakura';
+    return { ...data, flower };
   } catch (e) {
     return null;
   }

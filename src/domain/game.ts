@@ -6,16 +6,24 @@ export const TASKS: TaskId[] = ['gohan', 'ofuro', 'neru'];
 /** 「できた」この回数で1輪咲く */
 export const PER_BLOOM = 9;
 
+export type FlowerId = 'sakura' | 'himawari';
+export const FLOWERS: FlowerId[] = ['sakura', 'himawari'];
+
 export interface GameState {
   version: 1;
   name: string;
+  flower: FlowerId;
   totalDone: number;
   days: Record<string, TaskId[]>;
   cards: { id: string; atTotal: number }[];
 }
 
-export function initialState(name: string): GameState {
-  return { version: 1, name, totalDone: 0, days: {}, cards: [] };
+export function initialState(name: string, flower: FlowerId): GameState {
+  return { version: 1, name, flower, totalDone: 0, days: {}, cards: [] };
+}
+
+export function setFlower(s: GameState, flower: FlowerId): GameState {
+  return { ...s, flower };
 }
 
 export function doneToday(s: GameState, now: Date): TaskId[] {

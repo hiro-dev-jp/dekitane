@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { initialState, markDone, undo, type GameState, type TaskId } from '../domain/game';
+import { initialState, markDone, setFlower, undo, type FlowerId, type GameState, type TaskId } from '../domain/game';
 import { STORIES } from '../content/stories';
 import { load, save } from '../storage/storage';
 import { speak } from '../speech/speak';
 import { BtnIcon, ICON } from './BtnIcon';
 import { Home } from './Home';
-import { Lotus } from './Lotus';
+import { Flower } from './Flower';
+import { FlowerPicker } from './FlowerPicker';
 import { Setup } from './Setup';
 import { StoryView } from './StoryView';
 import { useTapGuard, type TapGuard } from './tapGuard';
@@ -16,7 +17,8 @@ const STORY_IDS = STORIES.map((s) => s.id);
 type Screen =
   | { kind: 'home' }
   | { kind: 'bloom'; cardId: string | null }
-  | { kind: 'story'; id: string; back: 'home' | 'zukan' }
+  | { kind: 'story'; id: string; back: 'pick' | 'zukan' }
+  | { kind: 'pick' }
   | { kind: 'zukan' };
 
 const HOME: Screen = { kind: 'home' };
@@ -25,11 +27,13 @@ const ALL_COLLECTED = 'ぜんぶ あつめたね！ ずかんで よみかえせ
 /** 咲いたときのお祝い。新しいカードがあれば「おはなし を よむ」、無ければ全部集め済みの案内 */
 function Celebration({
   cardId,
+  flower,
   onRead,
   onClose,
   tap,
 }: {
   cardId: string | null;
+  flower: FlowerId;
   onRead: (id: string) => void;
   onClose: () => void;
   tap: TapGuard;
@@ -42,7 +46,7 @@ function Celebration({
   return (
     <div className="overlay" role="dialog" aria-label="さいたよ！">
       <div className="dialog celebration">
-        <Lotus growth={0} blooming={true} />
+        <Flower kind={flower} growth={0} blooming={true} />
         <p className="dialog-text">さいたよ！</p>
         {cardId === null ? (
           <p className="dialog-note">{ALL_COLLECTED}</p>
@@ -94,13 +98,14 @@ export function App() {
   }
 
   if (state === null) {
-    return <Setup onStart={(name) => update(initialState(name))} />;
+    return <Setup onStart={(name, flower) => update(initialState(name, flower))} />;
   }
 
   if (screen.kind === 'story') {
     const story = STORIES.filter((s) => s.id === screen.id)[0];
     if (story) {
-      const back: Screen = screen.back === 'zukan' ? { kind: 'zukan' } : HOME;
+      // 咲いたあとの流れで読んだお話は、閉じたら つぎの はな えらび
+      const back: Screen = screen.back === 'zukan' ? { kind: 'zukan' } : { kind: 'pick' };
       return <StoryView story={story} onClose={() => setScreen(back)} tap={tap} />;
     }
   }
@@ -133,9 +138,20 @@ export function App() {
       {screen.kind === 'bloom' && (
         <Celebration
           cardId={screen.cardId}
-          onRead={(id) => setScreen({ kind: 'story', id, back: 'home' })}
-          onClose={() => setScreen(HOME)}
+          flower={state.flower}
+          onRead={(id) => setScreen({ kind: 'story', id, back: 'pick' })}
+          onClose={() => setScreen({ kind: 'pick' })}
           tap={tap}
+        />
+      )}
+      {screen.kind === 'pick' && (
+        <FlowerPicker
+          title="つぎ は どの はな に する？"
+          tap={tap}
+          onPick={(f) => {
+            update(setFlower(state, f));
+            setScreen(HOME);
+          }}
         />
       )}
     </>

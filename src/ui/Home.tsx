@@ -3,7 +3,7 @@ import { PER_BLOOM, TASKS, doneToday, growth, type GameState, type TaskId } from
 import { STORIES } from '../content/stories';
 import { speak } from '../speech/speak';
 import { BtnIcon, ICON } from './BtnIcon';
-import { Lotus } from './Lotus';
+import { Flower } from './Flower';
 import { NO_TAP_GUARD, type TapGuard } from './tapGuard';
 
 const STORY_IDS = STORIES.map((s) => s.id);
@@ -88,8 +88,8 @@ export function Home({ state, blooming, onDone, onUndo, onOpenZukan, tap = NO_TA
 
   return (
     <main className="screen home">
-      <section className="lotus-area">
-        <Lotus growth={g} blooming={blooming} />
+      <section className="flower-area">
+        <Flower kind={state.flower} growth={g} blooming={blooming} />
         <p className="remaining">{'あと ' + (PER_BLOOM - g) + ' つで さくよ！'}</p>
       </section>
       <section className="tasks">
