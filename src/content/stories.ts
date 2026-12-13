@@ -86,7 +86,7 @@ export const STORIES: Story[] = [
   {
     id: 's05',
     title: 'ふたり の きょうだい と むぎ の たば',
-    source: 'talmud',
+    source: 'other',
     theme: 'わけあう',
     body: [
       'むかし、ある おか の りょうがわ に、なかよし の きょうだい が すんで いました。あに には おくさん と こどもたち が いて、おとうと は ひとり で くらして いました。',
