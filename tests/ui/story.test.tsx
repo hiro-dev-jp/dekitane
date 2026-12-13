@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../../src/ui/App';
 import { STORAGE_KEY } from '../../src/storage/storage';
 import { STORIES } from '../../src/content/stories';
@@ -25,10 +25,21 @@ function seed(totalDone: number, cardIds: string[]) {
   );
 }
 
+// 画面が変わった直後のタップは無視されるので、操作の間に時間を進める
+function wait() {
+  act(() => {
+    vi.advanceTimersByTime(500);
+  });
+}
+
 beforeEach(() => {
+  vi.useFakeTimers();
   localStorage.clear();
   vi.mocked(speak).mockClear();
   vi.mocked(stopSpeaking).mockClear();
+});
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 test('9回目の完了でお祝いが出て、1話目のタイトルが表示される', () => {
@@ -36,8 +47,10 @@ test('9回目の完了でお祝いが出て、1話目のタイトルが表示さ
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: /ごはん/ }));
   expect(screen.getByText('さいたよ！')).toBeInTheDocument();
+  wait();
   fireEvent.click(screen.getByRole('button', { name: 'おはなし を よむ' }));
   expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
+  wait();
   fireEvent.click(screen.getByRole('button', { name: 'とじる' }));
   expect(screen.getByText('ずかん 1まい')).toBeInTheDocument();
 });
@@ -48,6 +61,7 @@ test('10話すべて持っている状態で咲くと「ぜんぶ あつめた�
   fireEvent.click(screen.getByRole('button', { name: /ごはん/ }));
   expect(screen.getByText('ぜんぶ あつめたね！ ずかんで よみかえせるよ')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'おはなし を よむ' })).toBeNull();
+  wait();
   fireEvent.click(screen.getByRole('button', { name: 'とじる' }));
   expect(screen.getByText('ずかん 10まい')).toBeInTheDocument();
 });
@@ -59,7 +73,8 @@ test('ずかんに持っている話はタイトル、持っていない枠は�
   expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
   expect(screen.getByText(STORIES[1].title)).toBeInTheDocument();
   expect(screen.getAllByText('？')).toHaveLength(8);
-  expect(screen.getAllByRole('button')).toHaveLength(3); // 2話 + もどる
+  expect(screen.getAllByRole('button')).toHaveLength(11); // 2話 + 「？」8つ + もどる
+  wait();
   fireEvent.click(screen.getByRole('button', { name: 'もどる' }));
   expect(screen.getByText('ずかん 2まい')).toBeInTheDocument();
 });
@@ -68,24 +83,30 @@ test('ずかんから開いた話で「きく」を押すと speak が呼ばれ�
   seed(9, ['s01']);
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: /ずかん/ }));
+  wait();
   fireEvent.click(screen.getByRole('button', { name: (n) => n.indexOf(STORIES[0].title) !== -1 }));
+  wait();
   fireEvent.click(screen.getByRole('button', { name: 'きく' }));
   expect(speak).toHaveBeenCalledWith(
     STORIES[0].body + ' ' + STORIES[0].question,
     STORIES[0].audio,
   );
+  wait();
   fireEvent.click(screen.getByRole('button', { name: 'とじる' }));
   expect(screen.getByRole('button', { name: 'もどる' })).toBeInTheDocument();
 });
 
-test('とじる は読み上げを止めて閉じ、「とじる」と読む。外れると止める', () => {
+test('とじる は「とじる」と読んで閉じる。閉じる以外で外れると読み上げを止める', () => {
   const onClose = vi.fn();
-  const { unmount } = render(<StoryView story={STORIES[0]} onClose={onClose} />);
+  const closed = render(<StoryView story={STORIES[0]} onClose={onClose} />);
   fireEvent.click(screen.getByRole('button', { name: 'とじる' }));
-  expect(stopSpeaking).toHaveBeenCalled();
   expect(onClose).toHaveBeenCalled();
   expect(speak).toHaveBeenCalledWith('とじる');
   vi.mocked(stopSpeaking).mockClear();
-  unmount();
+  closed.unmount();
+  expect(stopSpeaking).not.toHaveBeenCalled(); // 「とじる」を止めない
+
+  const other = render(<StoryView story={STORIES[0]} onClose={onClose} />);
+  other.unmount();
   expect(stopSpeaking).toHaveBeenCalled();
 });

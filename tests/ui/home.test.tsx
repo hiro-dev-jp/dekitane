@@ -62,6 +62,7 @@ test('完了済みを押して「はい」で取り消すと「あと 9 つ」�
   pass();
   fireEvent.click(screen.getByRole('button', { name: /ごはん/ }));
   expect(screen.getByText('とりけす？')).toBeInTheDocument();
+  pass();
   fireEvent.click(screen.getByRole('button', { name: 'はい' }));
   expect(screen.getByText('あと 9 つで さくよ！')).toBeInTheDocument();
   expect(screen.queryByText('とりけす？')).not.toBeInTheDocument();

@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { PER_BLOOM, TASKS, doneToday, growth, type GameState, type TaskId } from '../domain/game';
+import { STORIES } from '../content/stories';
 import { speak } from '../speech/speak';
+import { BtnIcon, ICON } from './BtnIcon';
 import { Lotus } from './Lotus';
+import { NO_TAP_GUARD, type TapGuard } from './tapGuard';
+
+const STORY_IDS = STORIES.map((s) => s.id);
 
 /** 押した直後にボタンを無効にしておく時間（連打防止） */
 export const TAP_LOCK_MS = 800;
@@ -18,9 +23,10 @@ interface HomeProps {
   onDone: (task: TaskId) => void;
   onUndo: (task: TaskId) => void;
   onOpenZukan: () => void;
+  tap?: TapGuard;
 }
 
-export function Home({ state, blooming, onDone, onUndo, onOpenZukan }: HomeProps) {
+export function Home({ state, blooming, onDone, onUndo, onOpenZukan, tap = NO_TAP_GUARD }: HomeProps) {
   const [locked, setLocked] = useState<TaskId[]>([]);
   const [confirming, setConfirming] = useState<TaskId | null>(null);
   const [, setTick] = useState(0);
@@ -42,6 +48,8 @@ export function Home({ state, blooming, onDone, onUndo, onOpenZukan }: HomeProps
   }, []);
 
   const g = growth(state);
+  // お話が無いカードは数えない（ずかんの枠と数を合わせる）
+  const collected = state.cards.filter((c) => STORY_IDS.indexOf(c.id) !== -1).length;
   const done = doneToday(state, new Date());
 
   function lock(task: TaskId) {
@@ -55,24 +63,28 @@ export function Home({ state, blooming, onDone, onUndo, onOpenZukan }: HomeProps
     );
   }
 
-  function tapTask(task: TaskId) {
+  // 1回のタップで読み上げは1つだけ（続けて speak すると前の分が切れる）
+  const tapTask = tap.guard((task: TaskId) => {
     if (lockRef.current.has(task)) return;
     lock(task);
-    speak(TASK_VIEW[task].label);
+    const label = TASK_VIEW[task].label;
     if (doneToday(state, new Date()).indexOf(task) !== -1) {
+      tap.mark();
       setConfirming(task);
-      speak('とりけす？');
+      speak(label + ' とりけす？');
     } else {
+      speak(label + ' できた！'); // 咲くときは、お祝いの読み上げに置き換わる
       onDone(task);
     }
-  }
+  });
 
-  function answer(yes: boolean) {
+  const answer = tap.guard((yes: boolean) => {
     const task = confirming;
     speak(yes ? 'はい' : 'いいえ');
+    tap.mark();
     setConfirming(null);
     if (yes && task !== null) onUndo(task);
-  }
+  });
 
   return (
     <main className="screen home">
@@ -95,7 +107,11 @@ export function Home({ state, blooming, onDone, onUndo, onOpenZukan }: HomeProps
               <span className="task-inner">
                 <span className="icon" aria-hidden="true">{v.icon}</span>
                 <span className="label">{v.label}</span>
-                {isDone && <span className="check">✅</span>}
+                {isDone && (
+                  <span className="check" aria-hidden="true">
+                    ✅
+                  </span>
+                )}
               </span>
             </button>
           );
@@ -104,21 +120,24 @@ export function Home({ state, blooming, onDone, onUndo, onOpenZukan }: HomeProps
       <button
         type="button"
         className="big-button zukan-button"
-        onClick={() => {
+        onClick={tap.guard(() => {
           speak('ずかん');
           onOpenZukan();
-        }}
+        })}
       >
-        {'ずかん ' + state.cards.length + 'まい'}
+        <BtnIcon symbol={ICON.zukan} />
+        <span>{'ずかん ' + collected + 'まい'}</span>
       </button>
       {confirming !== null && (
         <div className="overlay" role="dialog" aria-label="とりけす？">
           <div className="dialog">
             <p className="dialog-text">とりけす？</p>
             <button type="button" className="big-button" onClick={() => answer(true)}>
+              <BtnIcon symbol={ICON.yes} />
               はい
             </button>
             <button type="button" className="big-button" onClick={() => answer(false)}>
+              <BtnIcon symbol={ICON.no} />
               いいえ
             </button>
           </div>

@@ -122,6 +122,39 @@ body {
 }
 .task .check {
   font-size: 32px;
+  -webkit-animation: check-pop 300ms ease-out;
+  animation: check-pop 300ms ease-out;
+}
+@-webkit-keyframes check-pop {
+  0% {
+    -webkit-transform: scale(0.2);
+    transform: scale(0.2);
+  }
+  70% {
+    -webkit-transform: scale(1.4);
+    transform: scale(1.4);
+  }
+  100% {
+    -webkit-transform: scale(1);
+    transform: scale(1);
+  }
+}
+@keyframes check-pop {
+  0% {
+    -webkit-transform: scale(0.2);
+    transform: scale(0.2);
+  }
+  70% {
+    -webkit-transform: scale(1.4);
+    transform: scale(1.4);
+  }
+  100% {
+    -webkit-transform: scale(1);
+    transform: scale(1);
+  }
+}
+.btn-icon {
+  margin-right: 8px;
 }
 .zukan-button {
   width: 100%;

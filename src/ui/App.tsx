@@ -3,10 +3,12 @@ import { initialState, markDone, undo, type GameState, type TaskId } from '../do
 import { STORIES } from '../content/stories';
 import { load, save } from '../storage/storage';
 import { speak } from '../speech/speak';
+import { BtnIcon, ICON } from './BtnIcon';
 import { Home } from './Home';
 import { Lotus } from './Lotus';
 import { Setup } from './Setup';
 import { StoryView } from './StoryView';
+import { useTapGuard, type TapGuard } from './tapGuard';
 import { Zukan } from './Zukan';
 
 const STORY_IDS = STORIES.map((s) => s.id);
@@ -25,10 +27,12 @@ function Celebration({
   cardId,
   onRead,
   onClose,
+  tap,
 }: {
   cardId: string | null;
   onRead: (id: string) => void;
   onClose: () => void;
+  tap: TapGuard;
 }) {
   const message = cardId === null ? 'さいたよ！ ' + ALL_COLLECTED : 'さいたよ！';
   useEffect(() => {
@@ -47,22 +51,24 @@ function Celebration({
           <button
             type="button"
             className="big-button"
-            onClick={() => {
+            onClick={tap.guard(() => {
               speak('おはなし を よむ');
               onRead(cardId);
-            }}
+            })}
           >
+            <BtnIcon symbol={ICON.read} />
             おはなし を よむ
           </button>
         ) : (
           <button
             type="button"
             className="big-button"
-            onClick={() => {
+            onClick={tap.guard(() => {
               speak('とじる');
               onClose();
-            }}
+            })}
           >
+            <BtnIcon symbol={ICON.close} />
             とじる
           </button>
         )}
@@ -73,7 +79,14 @@ function Celebration({
 
 export function App() {
   const [state, setState] = useState<GameState | null>(() => load());
-  const [screen, setScreen] = useState<Screen>(HOME);
+  const [screen, setScreenRaw] = useState<Screen>(HOME);
+  const tap = useTapGuard();
+
+  // 画面を変えるときは必ずここを通し、直後の重なったタップを無視する
+  function setScreen(next: Screen) {
+    tap.mark();
+    setScreenRaw(next);
+  }
 
   function update(next: GameState) {
     setState(next);
@@ -88,7 +101,7 @@ export function App() {
     const story = STORIES.filter((s) => s.id === screen.id)[0];
     if (story) {
       const back: Screen = screen.back === 'zukan' ? { kind: 'zukan' } : HOME;
-      return <StoryView story={story} onClose={() => setScreen(back)} />;
+      return <StoryView story={story} onClose={() => setScreen(back)} tap={tap} />;
     }
   }
 
@@ -98,6 +111,7 @@ export function App() {
         owned={state.cards.map((c) => c.id)}
         onOpen={(id) => setScreen({ kind: 'story', id, back: 'zukan' })}
         onClose={() => setScreen(HOME)}
+        tap={tap}
       />
     );
   }
@@ -107,6 +121,7 @@ export function App() {
       <Home
         state={state}
         blooming={false}
+        tap={tap}
         onDone={(task: TaskId) => {
           const r = markDone(state, task, new Date(), STORY_IDS);
           update(r.state);
@@ -120,6 +135,7 @@ export function App() {
           cardId={screen.cardId}
           onRead={(id) => setScreen({ kind: 'story', id, back: 'home' })}
           onClose={() => setScreen(HOME)}
+          tap={tap}
         />
       )}
     </>

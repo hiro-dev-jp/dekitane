@@ -1,13 +1,16 @@
 import { STORIES } from '../content/stories';
 import { speak } from '../speech/speak';
+import { BtnIcon, ICON } from './BtnIcon';
+import { NO_TAP_GUARD, type TapGuard } from './tapGuard';
 
 interface ZukanProps {
   owned: string[];
   onOpen: (id: string) => void;
   onClose: () => void;
+  tap?: TapGuard;
 }
 
-export function Zukan({ owned, onOpen, onClose }: ZukanProps) {
+export function Zukan({ owned, onOpen, onClose, tap = NO_TAP_GUARD }: ZukanProps) {
   return (
     <main className="screen zukan">
       <div className="zukan-scroll">
@@ -18,18 +21,23 @@ export function Zukan({ owned, onOpen, onClose }: ZukanProps) {
                 <button
                   type="button"
                   className="big-button zukan-slot"
-                  onClick={() => {
+                  onClick={tap.guard(() => {
                     speak(s.title);
                     onOpen(s.id);
-                  }}
+                  })}
                 >
                   <img className="zukan-thumb" src={s.image} alt="" />
                   <span className="zukan-name">{s.title}</span>
                 </button>
               ) : (
-                <div className="zukan-slot zukan-empty" aria-label="まだ">
+                <button
+                  type="button"
+                  className="big-button zukan-slot zukan-empty"
+                  aria-label="まだ"
+                  onClick={() => speak('まだ')}
+                >
                   ？
-                </div>
+                </button>
               )}
             </li>
           ))}
@@ -38,11 +46,12 @@ export function Zukan({ owned, onOpen, onClose }: ZukanProps) {
       <button
         type="button"
         className="big-button zukan-back"
-        onClick={() => {
+        onClick={tap.guard(() => {
           speak('もどる');
           onClose();
-        }}
+        })}
       >
+        <BtnIcon symbol={ICON.back} />
         もどる
       </button>
     </main>
