@@ -477,3 +477,24 @@ body {
   font-size: 11px;
   color: #9bb5aa;
 }
+
+/* ずかん の下の「おうちの方」（子どもが押しにくいよう 小さく、かけ算で守る） */
+.parent-link {
+  margin-left: 12px;
+  padding: 4px 8px;
+  border: 1px solid #c9dcd3;
+  border-radius: 8px;
+  background: transparent;
+  color: #7f9a8e;
+  font-size: 11px;
+}
+
+.parent-menu-fill {
+  height: auto;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.parent-menu-label {
+  font-size: 18px;
+  line-height: 1.3;
+}

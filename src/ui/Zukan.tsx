@@ -8,10 +8,12 @@ interface ZukanProps {
   owned: string[];
   onOpen: (id: string) => void;
   onClose: () => void;
+  /** おうちの方のメニューを開く（省くと ボタンを出さない） */
+  onParent?: () => void;
   tap?: TapGuard;
 }
 
-export function Zukan({ owned, onOpen, onClose, tap = NO_TAP_GUARD }: ZukanProps) {
+export function Zukan({ owned, onOpen, onClose, onParent, tap = NO_TAP_GUARD }: ZukanProps) {
   return (
     <main className="screen zukan">
       <div className="zukan-scroll">
@@ -55,7 +57,14 @@ export function Zukan({ owned, onOpen, onClose, tap = NO_TAP_GUARD }: ZukanProps
         <BtnIcon symbol={ICON.back} />
         もどる
       </button>
-      <p className="app-version">{'ばん ' + __APP_VERSION__}</p>
+      <p className="app-version">
+        {'ばん ' + __APP_VERSION__}
+        {onParent && (
+          <button type="button" className="parent-link" onClick={tap.guard(onParent)}>
+            おうちの方
+          </button>
+        )}
+      </p>
     </main>
   );
 }

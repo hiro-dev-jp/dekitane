@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { TASKS, awardCard, initialState, markDone, setFlower, undo, type FlowerId, type GameState, type TaskId } from '../domain/game';
+import { TASKS, awardCard, fillYesterday, initialState, markDone, setFlower, undo, yesterdayKey, type FlowerId, type GameState, type TaskId } from '../domain/game';
 import { STORIES } from '../content/stories';
 import { load, save } from '../storage/storage';
 import { speak } from '../speech/speak';
@@ -8,6 +8,7 @@ import { Home } from './Home';
 import { Flower } from './Flower';
 import { FlowerPicker } from './FlowerPicker';
 import { ParentCheck } from './ParentCheck';
+import { ParentMenu } from './ParentMenu';
 import { Setup } from './Setup';
 import { StoryView } from './StoryView';
 import { useTapGuard, type TapGuard } from './tapGuard';
@@ -21,7 +22,8 @@ type Screen =
   | { kind: 'parent' }
   | { kind: 'story'; id: string; back: 'pick' | 'zukan' }
   | { kind: 'pick' }
-  | { kind: 'zukan' };
+  | { kind: 'zukan' }
+  | { kind: 'zukanParent'; approved: boolean };
 
 const HOME: Screen = { kind: 'home' };
 const BLOOM_MESSAGE = 'さいたよ！ おうちのひと に みせてね';
@@ -104,14 +106,38 @@ export function App() {
     }
   }
 
-  if (screen.kind === 'zukan') {
+  if (screen.kind === 'zukan' || screen.kind === 'zukanParent') {
+    const current = state;
     return (
-      <Zukan
-        owned={state.cards.map((c) => c.id)}
-        onOpen={(id) => setScreen({ kind: 'story', id, back: 'zukan' })}
-        onClose={() => setScreen(HOME)}
-        tap={tap}
-      />
+      <>
+        <Zukan
+          owned={current.cards.map((c) => c.id)}
+          onOpen={(id) => setScreen({ kind: 'story', id, back: 'zukan' })}
+          onClose={() => setScreen(HOME)}
+          onParent={() => setScreen({ kind: 'zukanParent', approved: false })}
+          tap={tap}
+        />
+        {screen.kind === 'zukanParent' && !screen.approved && (
+          <ParentCheck
+            tap={tap}
+            note="おうちの方のメニューを ひらくには、計算の答えを入れてください。"
+            onCancel={() => setScreen({ kind: 'zukan' })}
+            onApprove={() => setScreen({ kind: 'zukanParent', approved: true })}
+          />
+        )}
+        {screen.kind === 'zukanParent' && screen.approved && (
+          <ParentMenu
+            tap={tap}
+            yesterday={yesterdayKey(new Date())}
+            onFillYesterday={() => {
+              const r = fillYesterday(current, new Date(), STORY_IDS);
+              update(r.state);
+              return r.cardId !== null;
+            }}
+            onClose={() => setScreen({ kind: 'zukan' })}
+          />
+        )}
+      </>
     );
   }
 

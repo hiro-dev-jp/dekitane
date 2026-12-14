@@ -47,7 +47,7 @@ test('ずかんに持っている話はタイトル、持っていない枠は�
   expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
   expect(screen.getByText(STORIES[1].title)).toBeInTheDocument();
   expect(screen.getAllByText('？')).toHaveLength(STORIES.length - 2);
-  expect(screen.getAllByRole('button')).toHaveLength(STORIES.length + 1); // 2話 + 「？」 + もどる
+  expect(screen.getAllByRole("button")).toHaveLength(STORIES.length + 2); // 2話 + 「？」 + もどる + おうちの方
   wait();
   fireEvent.click(screen.getByRole('button', { name: 'もどる' }));
   expect(screen.getByText('ずかん 2まい')).toBeInTheDocument();

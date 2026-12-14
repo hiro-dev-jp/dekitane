@@ -306,3 +306,39 @@ test('かけ算の数字とOKを 続けてすばやく押しても 正しく答�
   });
   expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
 });
+
+test('ずかんの「おうちの方」→ かけ算 → きのうを できたにすると、お話が1つ ずかんに入る', () => {
+  seed(0, []);
+  render(<App />);
+  click(/ずかん/);
+  wait();
+  expect(screen.queryAllByRole('button', { name: (n) => n.indexOf(STORIES[0].title) !== -1 })).toHaveLength(0);
+  click('おうちの方');
+  wait();
+  answerParent();
+  wait();
+  const menu = screen.getByRole('dialog', { name: 'おうちの方のメニュー' });
+  fireEvent.click(within(menu).getByRole('button', { name: /きのう.*できたにする/ }));
+  expect(within(menu).getByRole('status').textContent).toContain('お話が1つ ずかんに 入りました');
+  wait();
+  fireEvent.click(within(menu).getByRole('button', { name: 'とじる' }));
+  wait();
+  expect(screen.getByRole('button', { name: (n) => n.indexOf(STORIES[0].title) !== -1 })).toBeInTheDocument();
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+  const yesterday = dayKey(new Date(Date.now() - 24 * 60 * 60 * 1000));
+  expect(saved.days[yesterday]).toHaveLength(TASKS.length);
+  expect(saved.cards).toEqual([{ id: STORIES[0].id, atTotal: TASKS.length, day: yesterday }]);
+});
+
+test('おうちの方 の かけ算を「あとで」でやめると ずかんに戻り、何も変わらない', () => {
+  seed(0, []);
+  render(<App />);
+  click(/ずかん/);
+  wait();
+  click('おうちの方');
+  wait();
+  click(/あとで/);
+  wait();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).cards).toEqual([]);
+});

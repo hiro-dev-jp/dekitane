@@ -8,6 +8,8 @@ interface ParentCheckProps {
   onApprove: () => void;
   onCancel: () => void;
   tap?: TapGuard;
+  /** 説明の文（省くと お話を ひらくとき の文） */
+  note?: string;
   /** テスト用：問題を決めて出す */
   makeProblemFn?: () => Problem;
 }
@@ -18,7 +20,13 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'けす', '0', 'OK'];
  * おうちの人の確認。かけ算に正しく答えたら承認。
  * 子どもに答えが聞こえないよう、問題と数字は読み上げない。
  */
-export function ParentCheck({ onApprove, onCancel, tap = NO_TAP_GUARD, makeProblemFn = makeProblem }: ParentCheckProps) {
+export function ParentCheck({
+  onApprove,
+  onCancel,
+  tap = NO_TAP_GUARD,
+  note = 'お話を ひらくには、計算の答えを入れてください。',
+  makeProblemFn = makeProblem,
+}: ParentCheckProps) {
   const [problem, setProblem] = useState<Problem>(() => makeProblemFn());
   const [answer, setAnswerState] = useState('');
   const [wrong, setWrong] = useState(false);
@@ -57,7 +65,7 @@ export function ParentCheck({ onApprove, onCancel, tap = NO_TAP_GUARD, makeProbl
     <div className="overlay" role="dialog" aria-label="おうちの方へ">
       <div className="dialog parent-check">
         <p className="parent-lead">おうちの方へ</p>
-        <p className="parent-note">お話を ひらくには、計算の答えを入れてください。</p>
+        <p className="parent-note">{note}</p>
         <p className="parent-problem" data-testid="problem">
           {problem.a + ' × ' + problem.b + ' ='}
         </p>

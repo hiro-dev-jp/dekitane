@@ -132,3 +132,32 @@ export function awardCard(
 export function growth(s: GameState, now: Date): number {
   return doneToday(s, now).length;
 }
+
+/** きのう（午前3時区切り）の日付キー */
+export function yesterdayKey(now: Date): string {
+  return dayKey(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+}
+
+/**
+ * おうちの人が「きのうを 全部できた にする」。記録が消えた・つけ忘れたときの直し用。
+ * きのうの やること を全部できたにし、きのうの お話カードが無ければ 1枚わたす（もう有れば わたさない）。
+ */
+export function fillYesterday(
+  s: GameState,
+  now: Date,
+  storyIds: string[],
+): { state: GameState; cardId: string | null } {
+  const key = yesterdayKey(now);
+  const done = s.days[key] || [];
+  const missing = TASKS.filter((t) => done.indexOf(t) === -1);
+  let state: GameState = {
+    ...s,
+    totalDone: s.totalDone + missing.length,
+    days: { ...s.days, [key]: done.concat(missing) },
+  };
+  if (state.cards.some((c) => c.day === key)) return { state, cardId: null };
+  const id = nextStoryId(state, storyIds);
+  if (id === null) return { state, cardId: null };
+  state = { ...state, cards: state.cards.concat({ id, atTotal: state.totalDone, day: key }) };
+  return { state, cardId: id };
+}

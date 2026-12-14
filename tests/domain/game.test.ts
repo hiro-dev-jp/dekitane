@@ -3,6 +3,7 @@ import {
   allDoneToday,
   awardCard,
   doneToday,
+  fillYesterday,
   growth,
   initialState,
   markDone,
@@ -10,6 +11,7 @@ import {
   nextStoryId,
   setFlower,
   undo,
+  yesterdayKey,
 } from '../../src/domain/game';
 import type { GameState, TaskId } from '../../src/domain/game';
 
@@ -163,4 +165,46 @@ test('setFlower は新しい状態を返し、元を変えない', () => {
   expect(b).not.toBe(a);
   expect(b.flower).toBe('himawari');
   expect(a.flower).toBe('sakura');
+});
+
+describe('fillYesterday（おうちの人が きのうを 全部できた にする）', () => {
+  const ids = ['s21', 's22', 's01'];
+  // 12月14日 10時 → きのう は 12月13日
+  const now = new Date(2026, 11, 14, 10, 0);
+
+  test('きのうの やること を全部できたにして、お話を1枚わたす', () => {
+    const s = initialState('みみ', 'sakura');
+    const r = fillYesterday(s, now, ids);
+    expect(r.state.days['2026-12-13']).toEqual(TASKS);
+    expect(r.state.totalDone).toBe(TASKS.length);
+    expect(r.cardId).toBe('s21');
+    expect(r.state.cards).toEqual([{ id: 's21', atTotal: TASKS.length, day: '2026-12-13' }]);
+    // 今日の分には さわらない
+    expect(doneToday(r.state, now)).toEqual([]);
+  });
+
+  test('きのう少しできていたら、足りない分だけ足す', () => {
+    const s = { ...initialState('みみ', 'sakura'), totalDone: 2, days: { '2026-12-13': ['gohan', 'yasai'] as TaskId[] } };
+    const r = fillYesterday(s, now, ids);
+    expect(r.state.days['2026-12-13'].slice().sort()).toEqual(TASKS.slice().sort());
+    expect(r.state.totalDone).toBe(TASKS.length);
+  });
+
+  test('2回押しても お話は増えない', () => {
+    const once = fillYesterday(initialState('みみ', 'sakura'), now, ids).state;
+    const twice = fillYesterday(once, now, ids);
+    expect(twice.cardId).toBeNull();
+    expect(twice.state.cards).toHaveLength(1);
+    expect(twice.state.totalDone).toBe(TASKS.length);
+  });
+
+  test('今日のお話をもらった後でも、きのうの分は つぎのお話になる', () => {
+    const s = { ...initialState('みみ', 'sakura'), cards: [{ id: 's21', atTotal: 10, day: '2026-12-14' }] };
+    const r = fillYesterday(s, now, ids);
+    expect(r.cardId).toBe('s22');
+  });
+
+  test('午前3時前は まだ前の日あつかい（12月15日 2時 → きのう は 12月13日）', () => {
+    expect(yesterdayKey(new Date(2026, 11, 15, 2, 0))).toBe('2026-12-13');
+  });
 });
