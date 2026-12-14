@@ -78,6 +78,37 @@ body {
   height: 160px;
   margin: 0 auto;
 }
+/* 花そのものが「はな を かえる」ボタン。右下に小さな札を出す */
+.flower-button {
+  position: relative;
+  display: block;
+  margin: 0 auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.flower-change {
+  position: absolute;
+  right: -44px;
+  bottom: 6px;
+  padding: 2px 8px;
+  font-size: 13px;
+  white-space: nowrap;
+  font-weight: bold;
+  border-radius: 12px;
+  background: #fff;
+  border: 2px solid #ee86ab;
+  color: #c2185b;
+}
+.picker-button.current {
+  border-color: #ee86ab;
+  background: #fde4ee;
+}
 .remaining {
   font-size: 22px;
   font-weight: bold;

@@ -195,7 +195,7 @@ function flowerKind(): string | null {
   return document.querySelector('.flower-area svg')!.getAttribute('data-kind');
 }
 
-test('全部できる → おうちの人がかけ算に正解 → お話 → とじる → えらぶ画面。ひまわりを選ぶと保存される', () => {
+test('全部できる → おうちの人がかけ算に正解 → お話 → とじる → ホームに戻る（花えらびは出ない）', () => {
   seed(TASKS.length - 1, [], almostDays());
   render(<App />);
   click(/ごはん/);
@@ -208,23 +208,46 @@ test('全部できる → おうちの人がかけ算に正解 → お話 → �
   expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
   wait();
   click('とじる');
-  expect(screen.getByRole('dialog', { name: 'つぎ は どの はな に する？' })).toBeInTheDocument();
-  expect(lastSpoken()).toBe('次は、どの花にする？');
-  // 出た直後の2回目のタップでは えらべない
-  fireEvent.click(screen.getByRole('button', { name: 'ひまわり' }));
-  expect(screen.getByRole('dialog', { name: 'つぎ は どの はな に する？' })).toBeInTheDocument();
-  wait();
-  click('ひまわり');
-  expect(lastSpoken()).toBe('ひまわり');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  expect(flowerKind()).toBe('himawari');
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-  expect(saved.flower).toBe('himawari');
   expect(saved.cards).toHaveLength(1);
   // 承認が済んだので ボタンは消え、ずかん は1まい
   expect(screen.queryByRole('button', { name: /おうちのひと に みせる/ })).toBeNull();
   expect(screen.getByText('ずかん 1まい')).toBeInTheDocument();
   expect(screen.getByText('きょう の はな が さいたよ！')).toBeInTheDocument();
+});
+
+test('とちゅう でも 花を押すと えらびなおせる。今の できた数の絵のまま 花だけ かわる', () => {
+  seed(3, [], { [dayKey(new Date())]: TASKS.slice(0, 5) });
+  render(<App />);
+  expect(flowerKind()).toBe('sakura');
+  const before = document.querySelector('.flower-area svg')!.getAttribute('aria-label');
+  click('はな を かえる');
+  const picker = screen.getByRole('dialog', { name: 'どの はな に する？' });
+  expect(lastSpoken()).toBe('どの花にする？');
+  // えらぶ画面の絵も 今の段階（咲いた絵ではない）
+  const arts = Array.prototype.slice.call(picker.querySelectorAll('svg')) as Element[];
+  expect(arts.map((e) => e.getAttribute('aria-label'))).toEqual([before, before]);
+  // 出た直後の2回目のタップでは えらべない
+  fireEvent.click(within(picker).getByRole('button', { name: /ひまわり/ }));
+  expect(screen.getByRole('dialog', { name: 'どの はな に する？' })).toBeInTheDocument();
+  wait();
+  click(/ひまわり/);
+  expect(lastSpoken()).toBe('ひまわり');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(flowerKind()).toBe('himawari');
+  expect(document.querySelector('.flower-area svg')!.getAttribute('aria-label')).toBe(before);
+  expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).flower).toBe('himawari');
+});
+
+test('花えらび は とじる で 何も かえずに 閉じられる', () => {
+  seed(0, [], {});
+  render(<App />);
+  click('はな を かえる');
+  wait();
+  click('とじる');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(flowerKind()).toBe('sakura');
 });
 
 test('かけ算をまちがえると お話は開かず、別の問題になる', () => {
@@ -273,8 +296,7 @@ test('全部あつめたあとも、承認すると 1話目からもう一度読
   expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
   wait();
   click('とじる');
-  wait();
-  click('さくら');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(flowerKind()).toBe('sakura');
   expect(screen.getByText('ずかん ' + STORIES.length + 'まい')).toBeInTheDocument();
 });

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { TASKS, awardCard, fillYesterday, initialState, markDone, setFlower, undo, yesterdayKey, type FlowerId, type GameState, type TaskId } from '../domain/game';
+import { TASKS, allDoneToday, awardCard, doneToday, fillYesterday, initialState, markDone, setFlower, undo, yesterdayKey, type FlowerId, type GameState, type TaskId } from '../domain/game';
 import { STORIES } from '../content/stories';
 import { load, save } from '../storage/storage';
 import { speak } from '../speech/speak';
@@ -20,7 +20,7 @@ type Screen =
   | { kind: 'home' }
   | { kind: 'bloom' }
   | { kind: 'parent' }
-  | { kind: 'story'; id: string; back: 'pick' | 'zukan' }
+  | { kind: 'story'; id: string; back: 'home' | 'zukan' }
   | { kind: 'pick' }
   | { kind: 'zukan' }
   | { kind: 'zukanParent'; approved: boolean };
@@ -100,8 +100,8 @@ export function App() {
   if (screen.kind === 'story') {
     const story = STORIES.filter((s) => s.id === screen.id)[0];
     if (story) {
-      // 咲いたあとの流れで読んだお話は、閉じたら つぎの はな えらび
-      const back: Screen = screen.back === 'zukan' ? { kind: 'zukan' } : { kind: 'pick' };
+      // 花は ホームの花を押せば いつでも かえられるので、お話のあとは ホームに戻る
+      const back: Screen = screen.back === 'zukan' ? { kind: 'zukan' } : HOME;
       return <StoryView story={story} onClose={() => setScreen(back)} tap={tap} />;
     }
   }
@@ -155,6 +155,7 @@ export function App() {
         onUndo={(task: TaskId) => update(undo(state, task, new Date()))}
         onOpenZukan={() => setScreen({ kind: 'zukan' })}
         onAskParent={() => setScreen({ kind: 'parent' })}
+        onChangeFlower={() => setScreen({ kind: 'pick' })}
       />
       {screen.kind === 'bloom' && (
         <Celebration
@@ -172,13 +173,20 @@ export function App() {
             const r = awardCard(state, new Date(), STORY_IDS);
             update(r.state);
             speak('おはなし が とどいたよ');
-            setScreen(r.cardId === null ? HOME : { kind: 'story', id: r.cardId, back: 'pick' });
+            setScreen(r.cardId === null ? HOME : { kind: 'story', id: r.cardId, back: 'home' });
           }}
         />
       )}
       {screen.kind === 'pick' && (
         <FlowerPicker
-          title="つぎ は どの はな に する？"
+          title="どの はな に する？"
+          current={state.flower}
+          growth={{
+            done: doneToday(state, new Date()).length,
+            total: TASKS.length,
+            blooming: allDoneToday(state, new Date()),
+          }}
+          onCancel={() => setScreen(HOME)}
           tap={tap}
           onPick={(f) => {
             update(setFlower(state, f));

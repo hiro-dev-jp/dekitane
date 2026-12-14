@@ -37,10 +37,12 @@ interface HomeProps {
   onOpenZukan: () => void;
   /** 全部できたあと「おうちのひと に みせる」を押したとき */
   onAskParent: () => void;
+  /** 花を押したとき（花えらび を開く） */
+  onChangeFlower: () => void;
   tap?: TapGuard;
 }
 
-export function Home({ state, blooming, onDone, onUndo, onOpenZukan, onAskParent, tap = NO_TAP_GUARD }: HomeProps) {
+export function Home({ state, blooming, onDone, onUndo, onOpenZukan, onAskParent, onChangeFlower, tap = NO_TAP_GUARD }: HomeProps) {
   const [locked, setLocked] = useState<TaskId[]>([]);
   const [confirming, setConfirming] = useState<TaskId | null>(null);
   const [, setTick] = useState(0);
@@ -106,7 +108,19 @@ export function Home({ state, blooming, onDone, onUndo, onOpenZukan, onAskParent
   return (
     <main className="screen home">
       <section className="flower-area">
-        <Flower kind={state.flower} growth={done.length} total={TASKS.length} blooming={blooming || bloomedToday} />
+        <button
+          type="button"
+          className="flower-button"
+          aria-label="はな を かえる"
+          onClick={tap.guard(() => {
+            onChangeFlower(); // 花えらび が出たときに読み上げる
+          })}
+        >
+          <Flower kind={state.flower} growth={done.length} total={TASKS.length} blooming={blooming || bloomedToday} />
+          <span className="flower-change" aria-hidden="true">
+            はな を かえる
+          </span>
+        </button>
         <p className="remaining">{bloomedToday ? 'きょう の はな が さいたよ！' : 'あと ' + left + ' つで さくよ！'}</p>
       </section>
       {waiting && (
