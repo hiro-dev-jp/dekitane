@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>できたね 音のチェック</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: -apple-system, sans-serif; background: #eaf7f1; color: #2d4a3e; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { font-size: 15px; line-height: 1.6; margin: 0 0 12px; }
+  button { display: block; width: 100%; margin: 8px 0; padding: 14px; font-size: 17px; border: 2px solid #7ec8e3; border-radius: 14px; background: #fff; color: #2d4a3e; text-align: left; }
+  .num { display: inline-block; width: 28px; font-weight: bold; }
+  #log { white-space: pre-wrap; font-size: 13px; background: #fff; border-radius: 12px; padding: 10px; min-height: 80px; }
+  #voices button { font-size: 14px; padding: 10px; }
+  .note { font-size: 13px; color: #5b6f66; }
+</style>
+</head>
+<body>
+<h1>できたね 音のチェック</h1>
+<p>上から順にボタンを押して、<b>声が聞こえたボタンの番号</b>を教えてください。押したあと、下の「きろく」も画面ごと写真（スクリーンショット）で送ってもらえると助かります。</p>
+<p class="note">マナーモードのスイッチ・音量も確かめてから試してください。</p>
+
+<button id="b1"><span class="num">1</span>声を指定しないで読む</button>
+<button id="b2"><span class="num">2</span>止める → すぐ読む（アプリと同じ順番）</button>
+<button id="b3"><span class="num">3</span>いちばん最初の日本語の声で読む</button>
+<button id="b4"><span class="num">4</span>ひらがな と 空白 の文で読む</button>
+<p><b>5. 日本語の声ごとに試す</b></p>
+<div id="voices"><p class="note">声の一覧を読みこみ中…</p></div>
+
+<p><b>きろく</b></p>
+<div id="log"></div>
+
+<script>
+(function () {
+  var logEl = document.getElementById('log');
+  function log(msg) {
+    var t = new Date();
+    logEl.textContent += t.getMinutes() + ':' + ('0' + t.getSeconds()).slice(-2) + ' ' + msg + '\n';
+  }
+  var synth = window.speechSynthesis;
+  log('端末: ' + navigator.userAgent);
+  log('ホーム画面のアプリとして開いている: ' + (window.navigator.standalone ? 'はい' : 'いいえ'));
+  if (!synth || !window.SpeechSynthesisUtterance) {
+    log('この端末では 読み上げ が使えません');
+    return;
+  }
+  var TEXT = 'ご飯、できた！';
+
+  function jaVoices() {
+    var list = synth.getVoices() || [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].lang || '').toLowerCase().indexOf('ja') === 0) out.push(list[i]);
+    }
+    return out;
+  }
+
+  function say(label, text, voice, cancelFirst) {
+    if (cancelFirst) synth.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP';
+    u.rate = 0.9;
+    if (voice) u.voice = voice;
+    var started = false;
+    u.onstart = function () { started = true; log(label + ': 読みはじめ'); };
+    u.onend = function () { log(label + ': 読みおわり'); };
+    u.onerror = function (e) { log(label + ': エラー ' + (e && e.error ? e.error : '?')); };
+    synth.speak(u);
+    log(label + ': 読む指示を出した' + (voice ? '（声: ' + voice.name + '）' : ''));
+    setTimeout(function () {
+      if (!started) log(label + ': 2秒たっても 読みはじめない（speaking=' + synth.speaking + ' pending=' + synth.pending + '）');
+    }, 2000);
+  }
+
+  document.getElementById('b1').onclick = function () { say('1', TEXT, null, false); };
+  document.getElementById('b2').onclick = function () { say('2', TEXT, null, true); };
+  document.getElementById('b3').onclick = function () {
+    var v = jaVoices();
+    say('3', TEXT, v.length ? v[0] : null, true);
+  };
+  document.getElementById('b4').onclick = function () { say('4', 'ごはん できた！', null, true); };
+
+  function renderVoices() {
+    var box = document.getElementById('voices');
+    var v = jaVoices();
+    log('日本語の声の数: ' + v.length + '（ぜんぶの声: ' + (synth.getVoices() || []).length + '）');
+    if (!v.length) {
+      box.innerHTML = '<p class="note">日本語の声が見つかりません</p>';
+      return;
+    }
+    box.innerHTML = '';
+    v.forEach(function (voice, i) {
+      var b = document.createElement('button');
+      b.textContent = '5-' + (i + 1) + '  ' + voice.name + (voice['default'] ? '（標準）' : '') + (voice.localService === false ? '（ネット）' : '');
+      b.onclick = function () { say('5-' + (i + 1), TEXT, voice, true); };
+      box.appendChild(b);
+    });
+  }
+  renderVoices();
+  if ('onvoiceschanged' in synth) synth.onvoiceschanged = renderVoices;
+  setTimeout(renderVoices, 1500);
+})();
+</script>
+</body>
+</html>

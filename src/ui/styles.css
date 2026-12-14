@@ -468,3 +468,12 @@ body {
   border-color: #6fbf5b;
   font-weight: bold;
 }
+
+/* ずかん の下に出す 版（おうちの人・問い合わせ用） */
+.app-version {
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #9bb5aa;
+}

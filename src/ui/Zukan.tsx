@@ -55,6 +55,7 @@ export function Zukan({ owned, onOpen, onClose, tap = NO_TAP_GUARD }: ZukanProps
         <BtnIcon symbol={ICON.back} />
         もどる
       </button>
+      <p className="app-version">{'ばん ' + __APP_VERSION__}</p>
     </main>
   );
 }
