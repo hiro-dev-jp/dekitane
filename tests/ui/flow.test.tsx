@@ -108,7 +108,7 @@ test('はじめて「できた」を押すと「ごはん できた！」と読�
 });
 
 test('咲くときはお祝いの読み上げが最後に残る', () => {
-  seed(6, [], almostDays());
+  seed(TASKS.length - 1, [], almostDays());
   render(<App />);
   click(/ごはん/);
   expect(lastSpoken()).toBe('さいたよ！ おうちのひと に みせてね');
@@ -122,13 +122,13 @@ test('ダイアログの「はい」直後の2回目のタップでは、もう�
   click(/ごはん/); // とりけす？ が出る
   wait();
   click('はい'); // 取り消し
-  expect(screen.getByText('あと 7 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 10 つで さくよ！')).toBeInTheDocument();
   // 同じ場所をすぐもう一度押しても、下のごはんには届かない
   fireEvent.click(screen.getByRole('button', { name: /ごはん/ }));
-  expect(screen.getByText('あと 7 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 10 つで さくよ！')).toBeInTheDocument();
   wait();
   click(/ごはん/);
-  expect(screen.getByText('あと 6 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 9 つで さくよ！')).toBeInTheDocument();
 });
 
 test('とりけす？ が出た直後の「はい」の位置への2回目のタップは無視される', () => {
@@ -153,11 +153,11 @@ test('ずかんを素早く2回押しても、ホームに戻らない', () => {
   expect(screen.getByRole('button', { name: 'もどる' })).toBeInTheDocument();
   wait();
   click('もどる');
-  expect(screen.getByText('あと 7 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 10 つで さくよ！')).toBeInTheDocument();
 });
 
 test('お祝いの「あとで」も、咲いた直後の2回目のタップでは閉じない', () => {
-  seed(6, [], almostDays());
+  seed(TASKS.length - 1, [], almostDays());
   render(<App />);
   click(/ごはん/);
   fireEvent.click(screen.getByRole('button', { name: 'あとで' }));
@@ -196,7 +196,7 @@ function flowerKind(): string | null {
 }
 
 test('全部できる → おうちの人がかけ算に正解 → お話 → とじる → えらぶ画面。ひまわりを選ぶと保存される', () => {
-  seed(6, [], almostDays());
+  seed(TASKS.length - 1, [], almostDays());
   render(<App />);
   click(/ごはん/);
   wait();
@@ -228,7 +228,7 @@ test('全部できる → おうちの人がかけ算に正解 → お話 → �
 });
 
 test('かけ算をまちがえると お話は開かず、別の問題になる', () => {
-  seed(6, [], almostDays());
+  seed(TASKS.length - 1, [], almostDays());
   render(<App />);
   click(/ごはん/);
   wait();
@@ -246,7 +246,7 @@ test('かけ算をまちがえると お話は開かず、別の問題になる'
 });
 
 test('「あとで」にしても、ホームの「おうちのひと に みせる」からあとで承認できる', () => {
-  seed(6, [], almostDays());
+  seed(TASKS.length - 1, [], almostDays());
   render(<App />);
   click(/ごはん/);
   wait();
@@ -264,7 +264,7 @@ test('「あとで」にしても、ホームの「おうちのひと に みせ
 });
 
 test('全部あつめたあとも、承認すると 1話目からもう一度読める', () => {
-  seed(6, STORIES.map((s) => s.id), almostDays());
+  seed(TASKS.length - 1, STORIES.map((s) => s.id), almostDays());
   render(<App />);
   click(/ごはん/);
   wait();
@@ -293,7 +293,7 @@ test('ずかんから お話を開いて閉じても、えらぶ画面は出な�
 });
 
 test('かけ算の数字とOKを 続けてすばやく押しても 正しく答え合わせする', () => {
-  seed(6, [], almostDays());
+  seed(TASKS.length - 1, [], almostDays());
   render(<App />);
   click(/ごはん/);
   wait();

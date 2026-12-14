@@ -13,12 +13,16 @@ export const TAP_LOCK_MS = 800;
 
 export const TASK_VIEW: Record<TaskId, { icon: string; label: string }> = {
   gohan: { icon: '🍚', label: 'ごはん' },
+  yasai: { icon: '🥕', label: 'やさい を たべる' },
   hamigaki: { icon: '😁', label: 'はみがき' },
   ofuro: { icon: '🛁', label: 'おふろ' },
+  // ぬりぬり＝おふろ あがり の ほしつ（家での呼び方）
+  nurinuri: { icon: '👐', label: 'ぬりぬり' },
   pajama: { icon: '👕', label: 'パジャマ に きがえ' },
   okatazuke: { icon: '📦', label: 'おかたづけ' },
   shitaku: { icon: '🎒', label: 'あした の したく' },
   nakayoku: { icon: '🤝', label: 'なかよく できた' },
+  sunao: { icon: '💗', label: 'すなお で いる' },
 };
 
 interface HomeProps {

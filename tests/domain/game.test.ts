@@ -25,8 +25,19 @@ function doAll(s: GameState, now: Date, except: TaskId[] = []): GameState {
   return cur;
 }
 
-test('やることは7つ（ねるじゅんび は無い）', () => {
-  expect(TASKS).toEqual(['gohan', 'hamigaki', 'ofuro', 'pajama', 'okatazuke', 'shitaku', 'nakayoku']);
+test('やることは10こ（ねるじゅんび は無い）', () => {
+  expect(TASKS).toEqual([
+    'gohan',
+    'yasai',
+    'hamigaki',
+    'ofuro',
+    'nurinuri',
+    'pajama',
+    'okatazuke',
+    'shitaku',
+    'nakayoku',
+    'sunao',
+  ]);
 });
 
 test('1回押すと 今日の完了に入り、育ちが1つ進む', () => {
@@ -57,7 +68,7 @@ test('承認するとその日のカードを1枚もらえ、承認待ちでな�
   const s = doAll(initialState('はな', 'sakura'), noon(1));
   const r = awardCard(s, noon(1), ids);
   expect(r.cardId).toBe('s01');
-  expect(r.state.cards).toEqual([{ id: 's01', atTotal: 7, day: '2026-12-01' }]);
+  expect(r.state.cards).toEqual([{ id: 's01', atTotal: TASKS.length, day: '2026-12-01' }]);
   expect(needsApproval(r.state, noon(1))).toBe(false);
   // 同じ日にもう一度承認しても増えない
   const again = awardCard(r.state, noon(1), ids);
@@ -102,7 +113,7 @@ test('取り消すと咲いていた花は戻るが、もらったカードは�
   const s = doAll(initialState('はな', 'sakura'), noon(1));
   const withCard = awardCard(s, noon(1), ids).state;
   const u = undo(withCard, 'gohan', noon(1));
-  expect(u.totalDone).toBe(6);
+  expect(u.totalDone).toBe(TASKS.length - 1);
   expect(allDoneToday(u, noon(1))).toBe(false);
   expect(u.cards).toHaveLength(1);
   const again = markDone(u, 'gohan', noon(1));

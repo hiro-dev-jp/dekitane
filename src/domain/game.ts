@@ -1,8 +1,29 @@
 import { dayKey } from './day';
 
-export type TaskId = 'gohan' | 'hamigaki' | 'ofuro' | 'pajama' | 'okatazuke' | 'shitaku' | 'nakayoku';
+export type TaskId =
+  | 'gohan'
+  | 'yasai'
+  | 'hamigaki'
+  | 'ofuro'
+  | 'nurinuri'
+  | 'pajama'
+  | 'okatazuke'
+  | 'shitaku'
+  | 'nakayoku'
+  | 'sunao';
 /** 1日のやること（並び順＝画面の順）。全部できたら その日の花が咲く */
-export const TASKS: TaskId[] = ['gohan', 'hamigaki', 'ofuro', 'pajama', 'okatazuke', 'shitaku', 'nakayoku'];
+export const TASKS: TaskId[] = [
+  'gohan',
+  'yasai',
+  'hamigaki',
+  'ofuro',
+  'nurinuri',
+  'pajama',
+  'okatazuke',
+  'shitaku',
+  'nakayoku',
+  'sunao',
+];
 
 export type FlowerId = 'sakura' | 'himawari';
 export const FLOWERS: FlowerId[] = ['sakura', 'himawari'];

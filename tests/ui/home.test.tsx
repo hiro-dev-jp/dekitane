@@ -32,7 +32,7 @@ test('保存データが無ければ名前入力が出て、入れると Home �
   const start = screen.getByRole('button', { name: /はじめる/ });
   expect(start).toBeDisabled();
   startGame();
-  expect(screen.getByText('あと 7 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 10 つで さくよ！')).toBeInTheDocument();
   expect(screen.getByText('ずかん 0まい')).toBeInTheDocument();
 });
 
@@ -42,25 +42,25 @@ test('保存データが壊れていても名前入力が出る（落ちない�
   expect(screen.getByRole('textbox')).toBeInTheDocument();
 });
 
-test('ごはんを押すと ✅ になり「あと 6 つで さくよ！」', () => {
+test('ごはんを押すと ✅ になり「あと 9 つで さくよ！」', () => {
   render(<App />);
   startGame();
   fireEvent.click(screen.getByRole('button', { name: /ごはん/ }));
   expect(screen.getByRole('button', { name: /ごはん/ })).toHaveTextContent('✅');
-  expect(screen.getByText('あと 6 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 9 つで さくよ！')).toBeInTheDocument();
 });
 
-test('ごはんを素早く2回押しても「あと 6 つ」のまま', () => {
+test('ごはんを素早く2回押しても「あと 9 つ」のまま', () => {
   render(<App />);
   startGame();
   const b = screen.getByRole('button', { name: /ごはん/ });
   fireEvent.click(b);
   fireEvent.click(b);
-  expect(screen.getByText('あと 6 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 9 つで さくよ！')).toBeInTheDocument();
   expect(screen.queryByText('とりけす？')).not.toBeInTheDocument();
 });
 
-test('完了済みを押して「はい」で取り消すと「あと 7 つ」に戻る', () => {
+test('完了済みを押して「はい」で取り消すと「あと 10 つ」に戻る', () => {
   render(<App />);
   startGame();
   fireEvent.click(screen.getByRole('button', { name: /ごはん/ }));
@@ -69,7 +69,7 @@ test('完了済みを押して「はい」で取り消すと「あと 7 つ」�
   expect(screen.getByText('とりけす？')).toBeInTheDocument();
   pass();
   fireEvent.click(screen.getByRole('button', { name: 'はい' }));
-  expect(screen.getByText('あと 7 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 10 つで さくよ！')).toBeInTheDocument();
   expect(screen.queryByText('とりけす？')).not.toBeInTheDocument();
 });
 
@@ -79,7 +79,7 @@ test('再読み込み（再マウント）しても状態が残る', () => {
   fireEvent.click(screen.getByRole('button', { name: /ごはん/ }));
   first.unmount();
   render(<App />);
-  expect(screen.getByText('あと 6 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 9 つで さくよ！')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /ごはん/ })).toHaveTextContent('✅');
 });
 
@@ -90,7 +90,7 @@ test('ごはん→おふろ→ごはんと続けて押しても、取り消し�
   fireEvent.click(screen.getByRole('button', { name: /おふろ/ }));
   fireEvent.click(screen.getByRole('button', { name: /ごはん/ }));
   expect(screen.queryByText('とりけす？')).not.toBeInTheDocument();
-  expect(screen.getByText('あと 5 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 8 つで さくよ！')).toBeInTheDocument();
 });
 
 test('午前3時をまたいで戻ってきたら ✅ が消える', () => {
@@ -108,7 +108,7 @@ test('午前3時をまたいで戻ってきたら ✅ が消える', () => {
 
 test('はなの絵の名前は め / は / つぼみ / はな（どちらの花でも）', () => {
   const label = (k: 'sakura' | 'himawari', g: number, b: boolean) => {
-    const { unmount } = render(<Flower kind={k} growth={g} total={7} blooming={b} />);
+    const { unmount } = render(<Flower kind={k} growth={g} total={10} blooming={b} />);
     const img = screen.getByRole('img');
     const l = img.getAttribute('aria-label');
     expect(img.getAttribute('data-kind')).toBe(k);
@@ -116,9 +116,9 @@ test('はなの絵の名前は め / は / つぼみ / はな（どちらの花�
     return l;
   };
   FLOWERS.forEach((k) => {
-    // 7つのうち 0〜2 め、3〜4 は、5〜6 つぼみ、全部で はな
-    expect([2, 3, 4, 5, 6].map((g) => label(k, g, false))).toEqual(['め', 'は', 'は', 'つぼみ', 'つぼみ']);
-    expect([label(k, 0, false), label(k, 7, true)]).toEqual(['め', 'はな']);
+    // 10こ のうち 0〜3 め、4〜6 は、7〜9 つぼみ、全部で はな
+    expect([3, 4, 6, 7, 9].map((g) => label(k, g, false))).toEqual(['め', 'は', 'は', 'つぼみ', 'つぼみ']);
+    expect([label(k, 0, false), label(k, 10, true)]).toEqual(['め', 'はな']);
   });
 });
 
@@ -135,15 +135,15 @@ test('はじめる だけでは始まらず、はなを えらぶと Home にな
   expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   pass();
   fireEvent.click(screen.getByRole('button', { name: 'ひまわり' }));
-  expect(screen.getByText('あと 7 つで さくよ！')).toBeInTheDocument();
+  expect(screen.getByText('あと 10 つで さくよ！')).toBeInTheDocument();
   expect(document.querySelector('.flower-area svg')!.getAttribute('data-kind')).toBe('himawari');
   expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).flower).toBe('himawari');
 });
 
-test('やることが7つ並び、ねるじゅんび は無い', () => {
+test('やることが10こ並び、ねるじゅんび は無い', () => {
   render(<App />);
   startGame();
-  for (const n of ['ごはん', 'はみがき', 'おふろ', 'パジャマ に きがえ', 'おかたづけ', 'あした の したく', 'なかよく できた']) {
+  for (const n of ['ごはん', 'やさい を たべる', 'はみがき', 'おふろ', 'ぬりぬり', 'パジャマ に きがえ', 'おかたづけ', 'あした の したく', 'なかよく できた', 'すなお で いる']) {
     expect(screen.getByRole('button', { name: new RegExp(n) })).toBeInTheDocument();
   }
   expect(screen.queryByRole('button', { name: /ねるじゅんび/ })).toBeNull();

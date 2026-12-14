@@ -100,7 +100,8 @@ body {
 .task {
   position: relative;
   width: 49%;
-  height: 64px;
+  height: 56px;
+  min-height: 0;
   margin: 3px 0;
   text-align: left;
   padding: 0 6px;
@@ -353,8 +354,8 @@ body {
   white-space: normal;
 }
 
-/* 小さい画面（iPhone 5 など）では 花を少し小さくして やること を全部見せる */
-@media (max-height: 640px) {
+/* やること が10個あるので、画面の高さに合わせて 花とボタンを小さくする */
+@media (max-height: 720px) {
   .home .flower {
     height: 120px;
   }
@@ -362,11 +363,40 @@ body {
     font-size: 19px;
     margin: 2px 0 4px;
   }
-  .task {
-    height: 56px;
+  .zukan-button,
+  .parent-button {
+    height: 54px;
+    min-height: 0;
   }
-  .zukan-button {
-    height: 56px;
+}
+/* iPhone 5 など */
+@media (max-height: 600px) {
+  .home .flower {
+    height: 92px;
+  }
+  .remaining {
+    font-size: 17px;
+    margin: 0 0 2px;
+  }
+  .task {
+    height: 48px;
+    margin: 2px 0;
+  }
+  .task .icon {
+    font-size: 22px;
+  }
+  .task .label {
+    font-size: 15px;
+  }
+  .task .check {
+    font-size: 18px;
+  }
+  .zukan-button,
+  .parent-button {
+    height: 46px;
+    min-height: 0;
+    margin-top: 2px;
+    font-size: 19px;
   }
 }
 
