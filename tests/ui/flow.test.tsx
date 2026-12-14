@@ -84,8 +84,8 @@ test('おはなしの「とじる」は最後に「とじる」と読み上げ�
   click((n) => n.indexOf(STORIES[0].title) !== -1);
   wait();
   click('とじる');
-  expect(lastSpoken()).toBe('とじる');
-  expect(log[log.length - 1]).toBe('speak:とじる');
+  expect(lastSpoken()).toBe('閉じる');
+  expect(log[log.length - 1]).toBe('speak:閉じる');
 });
 
 test('できた済みを押すと、ラベルと「とりけす？」を1つの文で読む', () => {
@@ -96,22 +96,22 @@ test('できた済みを押すと、ラベルと「とりけす？」を1つの�
   log.length = 0;
   click(/ごはん/);
   const spoken = log.filter((l) => l.indexOf('speak:') === 0);
-  expect(spoken).toEqual(['speak:ごはん とりけす？']);
+  expect(spoken).toEqual(['speak:ご飯、取り消す？']);
 });
 
-test('はじめて「できた」を押すと「ごはん できた！」と読む', () => {
+test('はじめて「できた」を押すと「ご飯、できた！」と読む', () => {
   seed(0, []);
   render(<App />);
   log.length = 0;
   click(/ごはん/);
-  expect(log.filter((l) => l.indexOf('speak:') === 0)).toEqual(['speak:ごはん できた！']);
+  expect(log.filter((l) => l.indexOf('speak:') === 0)).toEqual(['speak:ご飯、できた！']);
 });
 
 test('咲くときはお祝いの読み上げが最後に残る', () => {
   seed(TASKS.length - 1, [], almostDays());
   render(<App />);
   click(/ごはん/);
-  expect(lastSpoken()).toBe('さいたよ！ おうちのひと に みせてね');
+  expect(lastSpoken()).toBe('咲いたよ！ おうちの人に、見せてね。');
 });
 
 test('ダイアログの「はい」直後の2回目のタップでは、もう一度「できた」にならない', () => {
@@ -174,7 +174,7 @@ test('ずかんの「？」を押すと「まだ」と読み、何も開かな�
   wait();
   log.length = 0;
   fireEvent.click(screen.getAllByRole('button', { name: 'まだ' })[0]);
-  expect(lastSpoken()).toBe('まだ');
+  expect(lastSpoken()).toBe('まだだよ');
   expect(screen.getByRole('button', { name: 'もどる' })).toBeInTheDocument();
 });
 
@@ -209,7 +209,7 @@ test('全部できる → おうちの人がかけ算に正解 → お話 → �
   wait();
   click('とじる');
   expect(screen.getByRole('dialog', { name: 'つぎ は どの はな に する？' })).toBeInTheDocument();
-  expect(lastSpoken()).toBe('つぎ は どの はな に する？');
+  expect(lastSpoken()).toBe('次は、どの花にする？');
   // 出た直後の2回目のタップでは えらべない
   fireEvent.click(screen.getByRole('button', { name: 'ひまわり' }));
   expect(screen.getByRole('dialog', { name: 'つぎ は どの はな に する？' })).toBeInTheDocument();

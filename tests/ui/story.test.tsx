@@ -3,7 +3,7 @@ import { App } from '../../src/ui/App';
 import { STORAGE_KEY } from '../../src/storage/storage';
 import { STORIES } from '../../src/content/stories';
 import { speak, stopSpeaking } from '../../src/speech/speak';
-import { StoryView } from '../../src/ui/StoryView';
+import { StoryView, storySpeechText } from '../../src/ui/StoryView';
 
 vi.mock('../../src/speech/speak', () => ({ speak: vi.fn(), stopSpeaking: vi.fn() }));
 
@@ -61,10 +61,7 @@ test('ずかんから開いた話で「きく」を押すと speak が呼ばれ�
   fireEvent.click(screen.getByRole('button', { name: (n) => n.indexOf(STORIES[0].title) !== -1 }));
   wait();
   fireEvent.click(screen.getByRole('button', { name: 'きく' }));
-  expect(speak).toHaveBeenCalledWith(
-    STORIES[0].body + ' ' + STORIES[0].question,
-    STORIES[0].audio,
-  );
+  expect(speak).toHaveBeenCalledWith(storySpeechText(STORIES[0]), STORIES[0].audio);
   wait();
   fireEvent.click(screen.getByRole('button', { name: 'とじる' }));
   expect(screen.getByRole('button', { name: 'もどる' })).toBeInTheDocument();

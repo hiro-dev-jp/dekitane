@@ -1,5 +1,6 @@
 import { STORIES } from '../content/stories';
 import { speak } from '../speech/speak';
+import { STORY_SPEECH } from '../content/storySpeech';
 import { BtnIcon, ICON } from './BtnIcon';
 import { NO_TAP_GUARD, type TapGuard } from './tapGuard';
 
@@ -22,7 +23,7 @@ export function Zukan({ owned, onOpen, onClose, tap = NO_TAP_GUARD }: ZukanProps
                   type="button"
                   className="big-button zukan-slot"
                   onClick={tap.guard(() => {
-                    speak(s.title);
+                    speak(STORY_SPEECH[s.id] ? STORY_SPEECH[s.id].title : s.title);
                     onOpen(s.id);
                   })}
                 >

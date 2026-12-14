@@ -11,18 +11,22 @@ const STORY_IDS = STORIES.map((s) => s.id);
 /** 押した直後にボタンを無効にしておく時間（連打防止） */
 export const TAP_LOCK_MS = 800;
 
-export const TASK_VIEW: Record<TaskId, { icon: string; label: string }> = {
-  gohan: { icon: '🍚', label: 'ごはん' },
-  yasai: { icon: '🥕', label: 'やさい を たべる' },
-  hamigaki: { icon: '😁', label: 'はみがき' },
-  ofuro: { icon: '🛁', label: 'おふろ' },
+/**
+ * icon・label は画面用（ひらがな）。say は読み上げ用の短い言い方、done は「できた」のときの読み上げ。
+ * 機械の声は漢字まじりのほうが自然に読むので、読み上げは別に持つ。
+ */
+export const TASK_VIEW: Record<TaskId, { icon: string; label: string; say: string; done: string }> = {
+  gohan: { icon: '🍚', label: 'ごはん', say: 'ご飯', done: 'ご飯、できた！' },
+  yasai: { icon: '🥕', label: 'やさい を たべる', say: '野菜', done: '野菜、食べられた！' },
+  hamigaki: { icon: '😁', label: 'はみがき', say: '歯みがき', done: '歯みがき、できた！' },
+  ofuro: { icon: '🛁', label: 'おふろ', say: 'お風呂', done: 'お風呂、できた！' },
   // ぬりぬり＝おふろ あがり の ほしつ（家での呼び方）
-  nurinuri: { icon: '👐', label: 'ぬりぬり' },
-  pajama: { icon: '👕', label: 'パジャマ に きがえ' },
-  okatazuke: { icon: '📦', label: 'おかたづけ' },
-  shitaku: { icon: '🎒', label: 'あした の したく' },
-  nakayoku: { icon: '🤝', label: 'なかよく できた' },
-  sunao: { icon: '💗', label: 'すなお で いる' },
+  nurinuri: { icon: '👐', label: 'ぬりぬり', say: 'ぬりぬり', done: 'ぬりぬり、できた！' },
+  pajama: { icon: '👕', label: 'パジャマ に きがえ', say: 'パジャマ', done: 'パジャマに着がえ、できた！' },
+  okatazuke: { icon: '📦', label: 'おかたづけ', say: 'お片づけ', done: 'お片づけ、できた！' },
+  shitaku: { icon: '🎒', label: 'あした の したく', say: '明日の支度', done: '明日の支度、できた！' },
+  nakayoku: { icon: '🤝', label: 'なかよく できた', say: '仲良く', done: '仲良く、できた！' },
+  sunao: { icon: '💗', label: 'すなお で いる', say: '素直', done: '素直に、できた！' },
 };
 
 interface HomeProps {
@@ -80,13 +84,13 @@ export function Home({ state, blooming, onDone, onUndo, onOpenZukan, onAskParent
   const tapTask = tap.guard((task: TaskId) => {
     if (lockRef.current.has(task)) return;
     lock(task);
-    const label = TASK_VIEW[task].label;
+    const view = TASK_VIEW[task];
     if (doneToday(state, new Date()).indexOf(task) !== -1) {
       tap.mark();
       setConfirming(task);
-      speak(label + ' とりけす？');
+      speak(view.say + '、取り消す？');
     } else {
-      speak(label + ' できた！'); // 咲くときは、お祝いの読み上げに置き換わる
+      speak(view.done); // 咲くときは、お祝いの読み上げに置き換わる
       onDone(task);
     }
   });

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Story } from '../domain/stories';
 import { speak, stopSpeaking } from '../speech/speak';
+import { STORY_SPEECH } from '../content/storySpeech';
 import { BtnIcon, ICON } from './BtnIcon';
 import { NO_TAP_GUARD, type TapGuard } from './tapGuard';
 
@@ -8,6 +9,12 @@ interface StoryViewProps {
   story: Story;
   onClose: () => void;
   tap?: TapGuard;
+}
+
+/** 読み上げ用の台本。無ければ画面の文（空白は読み上げ側で取る） */
+export function storySpeechText(story: Story): string {
+  const sp = STORY_SPEECH[story.id];
+  return sp ? sp.text : story.body + '\n' + story.question;
 }
 
 export function StoryView({ story, onClose, tap = NO_TAP_GUARD }: StoryViewProps) {
@@ -33,7 +40,7 @@ export function StoryView({ story, onClose, tap = NO_TAP_GUARD }: StoryViewProps
         <button
           type="button"
           className="big-button"
-          onClick={tap.guard(() => speak(story.body + ' ' + story.question, story.audio))}
+          onClick={tap.guard(() => speak(storySpeechText(story), story.audio))}
         >
           <BtnIcon symbol={ICON.listen} />
           きく
