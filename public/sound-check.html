@@ -31,6 +31,7 @@
 <button id="b7"><span class="num">7</span>無音の音声を鳴らしてから読む</button>
 <button id="b8"><span class="num">8</span>6 と 7 の両方をしてから読む</button>
 <button id="b9"><span class="num">9</span>ピッという音を鳴らす（音声ファイルが鳴るかの確認）</button>
+<button id="b10"><span class="num">10</span>声を録音したファイルを鳴らす（「ご飯、できた！」）</button>
 <p><b>5. 日本語の声ごとに試す</b></p>
 <div id="voices"><p class="note">声の一覧を読みこみ中…</p></div>
 
@@ -122,6 +123,13 @@
   document.getElementById('b9').onclick = function () {
     try { var a = new Audio(beepUrl); var r = a.play(); log('9: ピッ を鳴らした'); if (r && r.catch) r.catch(function (e) { log('9: 鳴らせない ' + e); }); }
     catch (e) { log('9: エラー ' + e); }
+  };
+
+  document.getElementById('b10').onclick = function () {
+    try { var a = new Audio('voice/sample.m4a'); var r = a.play(); log('10: 録音した声を鳴らした');
+      a.onended = function () { log('10: 鳴りおわり'); };
+      if (r && r.catch) r.catch(function (e) { log('10: 鳴らせない ' + e); }); }
+    catch (e) { log('10: エラー ' + e); }
   };
 
   document.getElementById('b4').onclick = function () { say('4', 'ごはん できた！', null, true); };
