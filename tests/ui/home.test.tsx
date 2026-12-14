@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../../src/ui/App';
-import { Flower } from '../../src/ui/Flower';
+import { Flower, MAX_STEP, flowerStep } from '../../src/ui/Flower';
 import { FLOWERS } from '../../src/domain/game';
 import { STORAGE_KEY } from '../../src/storage/storage';
 
@@ -147,4 +147,37 @@ test('やることが10こ並び、ねるじゅんび は無い', () => {
     expect(screen.getByRole('button', { name: new RegExp(n) })).toBeInTheDocument();
   }
   expect(screen.queryByRole('button', { name: /ねるじゅんび/ })).toBeNull();
+});
+
+test('花の絵は 1こ できるごとに 1段階 すすむ（0〜9、咲いたら 10）', () => {
+  expect(Array.from({ length: 10 }, (_, g) => flowerStep(g, 10, false))).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  expect(flowerStep(10, 10, true)).toBe(MAX_STEP);
+  // 咲く前は 10 にならない
+  expect(flowerStep(10, 10, false)).toBe(9);
+  // やることの数が変わっても 0〜10 に収まる
+  expect(flowerStep(3, 7, false)).toBe(4);
+  expect(flowerStep(0, 0, false)).toBe(0);
+});
+
+test('11段階の絵は どれも ちがう（どちらの花でも）', () => {
+  FLOWERS.forEach((k) => {
+    const seen: string[] = [];
+    for (let g = 0; g <= 10; g++) {
+      const { container, unmount } = render(<Flower kind={k} growth={g} total={10} blooming={g === 10} />);
+      const svg = container.querySelector('svg')!;
+      expect(svg.getAttribute('data-step')).toBe(String(g));
+      seen.push(svg.innerHTML);
+      unmount();
+    }
+    expect(new Set(seen).size).toBe(11);
+  });
+});
+
+test('ホームで ごはん を押すと 花の絵が 1段階 すすむ', () => {
+  render(<App />);
+  startGame();
+  const step = () => document.querySelector('.flower-area svg')!.getAttribute('data-step');
+  expect(step()).toBe('0');
+  fireEvent.click(screen.getByRole('button', { name: /ごはん/ }));
+  expect(step()).toBe('1');
 });
