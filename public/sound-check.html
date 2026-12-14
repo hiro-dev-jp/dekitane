@@ -17,6 +17,7 @@
 </head>
 <body>
 <h1>できたね 音のチェック</h1>
+<p>2回目のお願い：消音モードを<b>オンにしたまま</b>、6〜9 を順に押して、<b>声や音が聞こえた番号</b>を教えてください。そのあと消音モードを<b>オフ</b>にして、1 を押してみてください。</p>
 <p>上から順にボタンを押して、<b>声が聞こえたボタンの番号</b>を教えてください。押したあと、下の「きろく」も画面ごと写真（スクリーンショット）で送ってもらえると助かります。</p>
 <p class="note">マナーモードのスイッチ・音量も確かめてから試してください。</p>
 
@@ -24,6 +25,12 @@
 <button id="b2"><span class="num">2</span>止める → すぐ読む（アプリと同じ順番）</button>
 <button id="b3"><span class="num">3</span>いちばん最初の日本語の声で読む</button>
 <button id="b4"><span class="num">4</span>ひらがな と 空白 の文で読む</button>
+<p><b>消音モードのまま 試すボタン</b></p>
+<p class="note">消音モードをオンにしたまま、6・7・8 を押してみてください。</p>
+<button id="b6"><span class="num">6</span>「再生モード」にしてから読む</button>
+<button id="b7"><span class="num">7</span>無音の音声を鳴らしてから読む</button>
+<button id="b8"><span class="num">8</span>6 と 7 の両方をしてから読む</button>
+<button id="b9"><span class="num">9</span>ピッという音を鳴らす（音声ファイルが鳴るかの確認）</button>
 <p><b>5. 日本語の声ごとに試す</b></p>
 <div id="voices"><p class="note">声の一覧を読みこみ中…</p></div>
 
@@ -78,6 +85,45 @@
     var v = jaVoices();
     say('3', TEXT, v.length ? v[0] : null, true);
   };
+  // 無音（または ピッ）の短い WAV をその場で作る（ファイルを置かずに済むように）
+  function makeWav(seconds, beep) {
+    var rate = 8000, n = Math.floor(rate * seconds);
+    var buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    function str(o, t) { for (var i = 0; i < t.length; i++) dv.setUint8(o + i, t.charCodeAt(i)); }
+    str(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    str(36, 'data'); dv.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) dv.setInt16(44 + i * 2, beep ? Math.round(Math.sin(i / rate * 2 * Math.PI * 880) * 8000) : 0, true);
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+  var silentUrl = makeWav(0.5, false);
+  var beepUrl = makeWav(0.3, true);
+
+  function setPlayback(label) {
+    if (navigator.audioSession) {
+      try { navigator.audioSession.type = 'playback'; log(label + ': 再生モードにした（今: ' + navigator.audioSession.type + '）'); }
+      catch (e) { log(label + ': 再生モードにできない ' + e); }
+    } else {
+      log(label + ': この端末には 再生モードの切りかえ が無い');
+    }
+  }
+  function playSilent(label) {
+    try {
+      var a = new Audio(silentUrl);
+      var r = a.play();
+      log(label + ': 無音の音声を鳴らした');
+      if (r && r.catch) r.catch(function (e) { log(label + ': 無音の音声が鳴らせない ' + e); });
+    } catch (e) { log(label + ': 無音の音声エラー ' + e); }
+  }
+  document.getElementById('b6').onclick = function () { setPlayback('6'); say('6', TEXT, null, true); };
+  document.getElementById('b7').onclick = function () { playSilent('7'); say('7', TEXT, null, true); };
+  document.getElementById('b8').onclick = function () { setPlayback('8'); playSilent('8'); say('8', TEXT, null, true); };
+  document.getElementById('b9').onclick = function () {
+    try { var a = new Audio(beepUrl); var r = a.play(); log('9: ピッ を鳴らした'); if (r && r.catch) r.catch(function (e) { log('9: 鳴らせない ' + e); }); }
+    catch (e) { log('9: エラー ' + e); }
+  };
+
   document.getElementById('b4').onclick = function () { say('4', 'ごはん できた！', null, true); };
 
   function renderVoices() {
