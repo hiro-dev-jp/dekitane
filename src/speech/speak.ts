@@ -12,39 +12,16 @@ function isJapanese(voice: { lang?: string }): boolean {
   return lang.indexOf('ja') === 0;
 }
 
-/**
- * 日本語の声の よさ。高音質（拡張・プレミアム）版があれば それを使い、
- * 無ければ 自然な声として知られるものを先にする。
- */
-export function voiceScore(voice: { name?: string; lang?: string }): number {
-  if (!isJapanese(voice)) return -1;
-  const name = String(voice.name || '');
-  let score = 0;
-  if (/premium|プレミアム/i.test(name)) score += 40;
-  if (/enhanced|拡張|高品質/i.test(name)) score += 30;
-  if (/o-ren|otoya|hattori|kyoko/i.test(name)) score += 10;
-  if (/google/i.test(name)) score += 5;
-  // おもしろ声・ささやき声などは使わない
-  if (/eloquence|bad news|bells|boing|bubbles|cellos|whisper|zarvox|novelty/i.test(name)) score -= 50;
-  return score;
-}
-
-export function pickVoice<T extends { name?: string; lang?: string }>(voices: T[]): T | null {
-  let best: T | null = null;
-  let bestScore = -1;
-  for (let i = 0; voices && i < voices.length; i++) {
-    const sc = voiceScore(voices[i]);
-    if (sc > bestScore) {
-      best = voices[i];
-      bestScore = sc;
-    }
-  }
-  return bestScore >= 0 ? best : null;
-}
-
+// 声は「端末にある最初の日本語の声」を使う。
+// 2026-12-14：高音質版などを名前で選ぶようにしたら、iPhone で音が出なくなった
+// （Safari は ダウンロードしていない声も一覧に出し、それを選ぶと無音になる）。
+// そのため 名前で選ばず、前から動いていた選び方に戻した。名前で声を選び直さないこと。
 function findJapaneseVoice(synth: SpeechSynthesis): SpeechSynthesisVoice | null {
   try {
-    return pickVoice(synth.getVoices() || []);
+    const voices = synth.getVoices();
+    for (let i = 0; voices && i < voices.length; i++) {
+      if (isJapanese(voices[i])) return voices[i];
+    }
   } catch (e) {
     // 声の一覧が取れなくても、声を指定せずに読む
   }

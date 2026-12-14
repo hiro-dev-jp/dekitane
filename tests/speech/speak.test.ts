@@ -150,3 +150,21 @@ test('次の speak は前の音声を pause する', () => {
   speak('b', 'y.mp3');
   expect(pause).toHaveBeenCalledTimes(1);
 });
+
+test('声は 名前で選ばず、最初の日本語の声を使う（高音質版などを選ぶと iPhone で無音になったため）', () => {
+  const first = { lang: 'ja-JP', name: 'Kyoko' };
+  const premium = { lang: 'ja-JP', name: 'O-ren (プレミアム)' };
+  const enhanced = { lang: 'ja-JP', name: 'Kyoko (Enhanced)' };
+  const synth = stubSynth([{ lang: 'en-US' }, first, premium, enhanced]);
+  speak('こんにちは');
+  const u = synth.speak.mock.calls[0][0] as FakeUtterance;
+  expect(u.voice).toBe(first);
+});
+
+test('読み上げる文は 漢字まじりの台本 か 空白を取った文 になる', () => {
+  const synth = stubSynth([{ lang: 'ja-JP' }]);
+  speak('とじる');
+  speak('ミミ は いい こ');
+  const texts = synth.speak.mock.calls.map((c) => (c[0] as FakeUtterance).text);
+  expect(texts).toEqual(['閉じる', 'ミミはいいこ']);
+});
