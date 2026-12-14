@@ -16,17 +16,17 @@ export const TAP_LOCK_MS = 800;
  * 機械の声は漢字まじりのほうが自然に読むので、読み上げは別に持つ。
  */
 export const TASK_VIEW: Record<TaskId, { icon: string; label: string; say: string; done: string }> = {
-  gohan: { icon: '🍚', label: 'ごはん', say: 'ご飯', done: 'ご飯、できた！' },
-  yasai: { icon: '🥕', label: 'やさい を たべる', say: '野菜', done: '野菜、食べられた！' },
-  hamigaki: { icon: '😁', label: 'はみがき', say: '歯みがき', done: '歯みがき、できた！' },
-  ofuro: { icon: '🛁', label: 'おふろ', say: 'お風呂', done: 'お風呂、できた！' },
+  gohan: { icon: '🍚', label: 'ごはん', say: 'ご飯', done: 'ご飯を食べたね！' },
+  yasai: { icon: '🥕', label: 'やさい を たべる', say: '野菜', done: '野菜も食べられたね！' },
+  hamigaki: { icon: '😁', label: 'はみがき', say: '歯みがき', done: '歯みがきできたね！' },
+  ofuro: { icon: '🛁', label: 'おふろ', say: 'お風呂', done: 'お風呂に入れたね！' },
   // ぬりぬり＝おふろ あがり の ほしつ（家での呼び方）
-  nurinuri: { icon: '👐', label: 'ぬりぬり', say: 'ぬりぬり', done: 'ぬりぬり、できた！' },
-  pajama: { icon: '👕', label: 'パジャマ に きがえ', say: 'パジャマ', done: 'パジャマに着がえ、できた！' },
-  okatazuke: { icon: '📦', label: 'おかたづけ', say: 'お片づけ', done: 'お片づけ、できた！' },
-  shitaku: { icon: '🎒', label: 'あした の したく', say: '明日の支度', done: '明日の支度、できた！' },
-  nakayoku: { icon: '🤝', label: 'なかよく できた', say: '仲良く', done: '仲良く、できた！' },
-  sunao: { icon: '💗', label: 'すなお で いる', say: '素直', done: '素直に、できた！' },
+  nurinuri: { icon: '👐', label: 'ぬりぬり', say: 'ぬりぬり', done: 'ぬりぬりできたね！' },
+  pajama: { icon: '👕', label: 'パジャマ に きがえ', say: 'パジャマ', done: 'パジャマに着がえられたね！' },
+  okatazuke: { icon: '📦', label: 'おかたづけ', say: 'お片づけ', done: 'お片づけできたね！' },
+  shitaku: { icon: '🎒', label: 'あした の したく', say: '明日の支度', done: '明日の支度できたね！' },
+  nakayoku: { icon: '🤝', label: 'なかよく できた', say: '仲良く', done: '仲良くできたね！' },
+  sunao: { icon: '💗', label: 'すなお で いる', say: '素直', done: '素直にできたね！' },
 };
 
 interface HomeProps {

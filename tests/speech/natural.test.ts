@@ -6,7 +6,7 @@ import { TASK_VIEW } from '../../src/ui/Home';
 
 test('画面の言葉は 読み上げ用の ふつうの文 になる', () => {
   expect(toSpeechText('とじる')).toBe('閉じる');
-  expect(toSpeechText('おうちのひと に みせてね')).toBe('おうちの人に、見せてね。');
+  expect(toSpeechText('おうちのひと に みせてね')).toBe('おうちの人に見せてね。');
 });
 
 test('表に無い文は 分かち書き の空白を取って読む（改行は残す）', () => {

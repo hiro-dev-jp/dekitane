@@ -99,19 +99,19 @@ test('できた済みを押すと、ラベルと「とりけす？」を1つの�
   expect(spoken).toEqual(['speak:ご飯、取り消す？']);
 });
 
-test('はじめて「できた」を押すと「ご飯、できた！」と読む', () => {
+test('はじめて「できた」を押すと「ご飯を食べたね！」と読む', () => {
   seed(0, []);
   render(<App />);
   log.length = 0;
   click(/ごはん/);
-  expect(log.filter((l) => l.indexOf('speak:') === 0)).toEqual(['speak:ご飯、できた！']);
+  expect(log.filter((l) => l.indexOf('speak:') === 0)).toEqual(['speak:ご飯を食べたね！']);
 });
 
 test('咲くときはお祝いの読み上げが最後に残る', () => {
   seed(TASKS.length - 1, [], almostDays());
   render(<App />);
   click(/ごはん/);
-  expect(lastSpoken()).toBe('咲いたよ！ おうちの人に、見せてね。');
+  expect(lastSpoken()).toBe('咲いたよ！ おうちの人に見せてね。');
 });
 
 test('ダイアログの「はい」直後の2回目のタップでは、もう一度「できた」にならない', () => {
