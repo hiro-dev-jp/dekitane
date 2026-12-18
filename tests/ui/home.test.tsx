@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../../src/ui/App';
 import { Flower, MAX_STEP, flowerStep } from '../../src/ui/Flower';
-import { FLOWERS } from '../../src/domain/game';
+import { FLOWERS, type FlowerId } from '../../src/domain/game';
 import { STORAGE_KEY } from '../../src/storage/storage';
 
 beforeEach(() => {
@@ -107,7 +107,7 @@ test('午前3時をまたいで戻ってきたら ✅ が消える', () => {
 });
 
 test('はなの絵の名前は め / は / つぼみ / はな（どちらの花でも）', () => {
-  const label = (k: 'sakura' | 'himawari', g: number, b: boolean) => {
+  const label = (k: FlowerId, g: number, b: boolean) => {
     const { unmount } = render(<Flower kind={k} growth={g} total={10} blooming={b} />);
     const img = screen.getByRole('img');
     const l = img.getAttribute('aria-label');

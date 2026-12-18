@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { TASKS, allDoneToday, awardCard, doneToday, fillYesterday, initialState, markDone, setFlower, undo, yesterdayKey, type FlowerId, type GameState, type TaskId } from '../domain/game';
+import { TASKS, allDoneToday, awardCard, bloomCount, doneToday, gardenFlowers, newlyUnlocked, fillYesterday, initialState, markDone, setFlower, undo, yesterdayKey, type FlowerId, type GameState, type TaskId } from '../domain/game';
 import { STORIES } from '../content/stories';
 import { load, save } from '../storage/storage';
 import { speak } from '../speech/speak';
 import { BtnIcon, ICON } from './BtnIcon';
+import { CardReveal } from './CardReveal';
 import { Home } from './Home';
 import { Flower } from './Flower';
 import { FlowerPicker } from './FlowerPicker';
@@ -21,27 +22,35 @@ type Screen =
   | { kind: 'bloom' }
   | { kind: 'parent' }
   | { kind: 'story'; id: string; back: 'home' | 'zukan' }
+  | { kind: 'reveal'; id: string; unlocked: FlowerId[] }
   | { kind: 'pick' }
   | { kind: 'zukan' }
   | { kind: 'zukanParent'; approved: boolean };
 
 const HOME: Screen = { kind: 'home' };
-const BLOOM_MESSAGE = 'さいたよ！ おうちのひと に みせてね';
+/** 名前で ほめる 読み上げ（名前が無ければ 名前なし） */
+export function bloomMessage(name: string): string {
+  const n = name.replace(/^[ \u3000]+|[ \u3000]+$/g, '');
+  return (n ? n + '、' : '') + '咲いたね！ がんばったね。おうちの人に見せてね。';
+}
 
 /** 今日の やること が全部できたときのお祝い。お話は おうちの人 の確認のあとで読める */
 function Celebration({
+  name,
   flower,
   onAskParent,
   onLater,
   tap,
 }: {
+  name: string;
   flower: FlowerId;
   onAskParent: () => void;
   onLater: () => void;
   tap: TapGuard;
 }) {
   useEffect(() => {
-    speak(BLOOM_MESSAGE);
+    speak(bloomMessage(name));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -49,6 +58,7 @@ function Celebration({
       <div className="dialog celebration">
         <Flower kind={flower} growth={TASKS.length} total={TASKS.length} blooming={true} />
         <p className="dialog-text">さいたよ！</p>
+        {name && <p className="dialog-note praise">{name}、がんばったね！</p>}
         <p className="dialog-note">おうちのひと に みせてね</p>
         <button
           type="button"
@@ -106,12 +116,27 @@ export function App() {
     }
   }
 
+  if (screen.kind === 'reveal') {
+    const story = STORIES.filter((s) => s.id === screen.id)[0];
+    if (story) {
+      return (
+        <CardReveal
+          story={story}
+          unlocked={screen.unlocked}
+          tap={tap}
+          onRead={() => setScreen({ kind: 'story', id: story.id, back: 'home' })}
+        />
+      );
+    }
+  }
+
   if (screen.kind === 'zukan' || screen.kind === 'zukanParent') {
     const current = state;
     return (
       <>
         <Zukan
           owned={current.cards.map((c) => c.id)}
+          garden={gardenFlowers(current)}
           onOpen={(id) => setScreen({ kind: 'story', id, back: 'zukan' })}
           onClose={() => setScreen(HOME)}
           onParent={() => setScreen({ kind: 'zukanParent', approved: false })}
@@ -159,6 +184,7 @@ export function App() {
       />
       {screen.kind === 'bloom' && (
         <Celebration
+          name={state.name}
           flower={state.flower}
           onAskParent={() => setScreen({ kind: 'parent' })}
           onLater={() => setScreen(HOME)}
@@ -170,10 +196,14 @@ export function App() {
           tap={tap}
           onCancel={() => setScreen(HOME)}
           onApprove={() => {
+            const before = bloomCount(state);
             const r = awardCard(state, new Date(), STORY_IDS);
             update(r.state);
-            speak('おはなし が とどいたよ');
-            setScreen(r.cardId === null ? HOME : { kind: 'story', id: r.cardId, back: 'home' });
+            setScreen(
+              r.cardId === null
+                ? HOME
+                : { kind: 'reveal', id: r.cardId, unlocked: newlyUnlocked(before, bloomCount(r.state)) },
+            );
           }}
         />
       )}
@@ -181,6 +211,7 @@ export function App() {
         <FlowerPicker
           title="どの はな に する？"
           current={state.flower}
+          bloomed={bloomCount(state)}
           growth={{
             done: doneToday(state, new Date()).length,
             total: TASKS.length,

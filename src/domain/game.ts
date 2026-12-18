@@ -25,8 +25,18 @@ export const TASKS: TaskId[] = [
   'sunao',
 ];
 
-export type FlowerId = 'sakura' | 'himawari';
-export const FLOWERS: FlowerId[] = ['sakura', 'himawari'];
+export type FlowerId = 'sakura' | 'himawari' | 'tulip' | 'asagao' | 'hasu';
+/** えらべる花（並び順＝えらぶ画面の順） */
+export const FLOWERS: FlowerId[] = ['sakura', 'himawari', 'tulip', 'asagao', 'hasu'];
+
+/** その花が えらべるようになる「さいた日」の数。さくら・ひまわり は はじめから */
+export const FLOWER_UNLOCK: Record<FlowerId, number> = {
+  sakura: 0,
+  himawari: 0,
+  tulip: 5,
+  asagao: 10,
+  hasu: 15,
+};
 
 export interface Card {
   id: string;
@@ -34,6 +44,8 @@ export interface Card {
   atTotal: number;
   /** もらった日（午前3時区切り）。古いデータには無い */
   day?: string;
+  /** その日に さいた花（はなばたけ に ならべる）。古いデータには無い */
+  flower?: FlowerId;
 }
 
 export interface GameState {
@@ -124,7 +136,7 @@ export function awardCard(
   if (!needsApproval(s, now)) return { state: s, cardId: null };
   const id = nextStoryId(s, storyIds);
   if (id === null) return { state: s, cardId: null };
-  const cards = s.cards.concat({ id, atTotal: s.totalDone, day: dayKey(now) });
+  const cards = s.cards.concat({ id, atTotal: s.totalDone, day: dayKey(now), flower: s.flower });
   return { state: { ...s, cards }, cardId: id };
 }
 
@@ -158,6 +170,26 @@ export function fillYesterday(
   if (state.cards.some((c) => c.day === key)) return { state, cardId: null };
   const id = nextStoryId(state, storyIds);
   if (id === null) return { state, cardId: null };
-  state = { ...state, cards: state.cards.concat({ id, atTotal: state.totalDone, day: key }) };
+  state = { ...state, cards: state.cards.concat({ id, atTotal: state.totalDone, day: key, flower: state.flower }) };
   return { state, cardId: id };
+}
+
+/** さいた日の数（お話カード1まい＝さいて おうちの人に みせた日 1日） */
+export function bloomCount(s: GameState): number {
+  return s.cards.length;
+}
+
+/** さいた日の数が count のとき、その花を えらべるか */
+export function isUnlocked(flower: FlowerId, count: number): boolean {
+  return count >= FLOWER_UNLOCK[flower];
+}
+
+/** さいた日が before から after に ふえたとき、あたらしく えらべるように なった花 */
+export function newlyUnlocked(before: number, after: number): FlowerId[] {
+  return FLOWERS.filter((f) => !isUnlocked(f, before) && isUnlocked(f, after));
+}
+
+/** はなばたけ に ならべる花（さいた順）。花の記録が無い古いカードは 今の花 にする */
+export function gardenFlowers(s: GameState): FlowerId[] {
+  return s.cards.map((c) => (c.flower && FLOWERS.indexOf(c.flower) !== -1 ? c.flower : s.flower));
 }

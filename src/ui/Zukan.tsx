@@ -1,11 +1,15 @@
 import { STORIES } from '../content/stories';
 import { speak } from '../speech/speak';
 import { STORY_SPEECH } from '../content/storySpeech';
+import type { FlowerId } from '../domain/game';
 import { BtnIcon, ICON } from './BtnIcon';
+import { Garden } from './Garden';
 import { NO_TAP_GUARD, type TapGuard } from './tapGuard';
 
 interface ZukanProps {
   owned: string[];
+  /** はなばたけ に ならべる花（さいた順）。省くと はなばたけ を出さない */
+  garden?: FlowerId[];
   onOpen: (id: string) => void;
   onClose: () => void;
   /** おうちの方のメニューを開く（省くと ボタンを出さない） */
@@ -13,10 +17,11 @@ interface ZukanProps {
   tap?: TapGuard;
 }
 
-export function Zukan({ owned, onOpen, onClose, onParent, tap = NO_TAP_GUARD }: ZukanProps) {
+export function Zukan({ owned, garden, onOpen, onClose, onParent, tap = NO_TAP_GUARD }: ZukanProps) {
   return (
     <main className="screen zukan">
       <div className="zukan-scroll">
+        {garden && <Garden flowers={garden} />}
         <ul className="zukan-grid">
           {STORIES.map((s) => (
             <li key={s.id} className="zukan-cell">

@@ -122,8 +122,8 @@ test('flower が無い古いデータは さくら として読む', () => {
   expect(load()!.flower).toBe('sakura');
 });
 
-test('知らない flower（hasu など）は さくら になる', () => {
-  put({ ...initialState('はな', 'sakura'), flower: 'hasu' });
+test('知らない flower（bara など）は さくら になる', () => {
+  put({ ...initialState('はな', 'sakura'), flower: 'bara' });
   expect(load()!.flower).toBe('sakura');
   put({ ...initialState('はな', 'sakura'), flower: 5 });
   expect(load()!.flower).toBe('sakura');
@@ -132,4 +132,11 @@ test('知らない flower（hasu など）は さくら になる', () => {
 test('ひまわり は保存して読める', () => {
   save(initialState('はな', 'himawari'));
   expect(load()!.flower).toBe('himawari');
+});
+
+test('あとから えらべる花（はす）と、カードの花の記録も 保存して読める', () => {
+  save({ ...initialState('はな', 'hasu'), cards: [{ id: 's01', atTotal: 10, day: '2026-12-01', flower: 'tulip' }] });
+  const s = load()!;
+  expect(s.flower).toBe('hasu');
+  expect(s.cards[0].flower).toBe('tulip');
 });

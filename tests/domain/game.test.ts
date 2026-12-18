@@ -12,6 +12,11 @@ import {
   setFlower,
   undo,
   yesterdayKey,
+  FLOWERS,
+  bloomCount,
+  gardenFlowers,
+  isUnlocked,
+  newlyUnlocked,
 } from '../../src/domain/game';
 import type { GameState, TaskId } from '../../src/domain/game';
 
@@ -70,7 +75,7 @@ test('承認するとその日のカードを1枚もらえ、承認待ちでな�
   const s = doAll(initialState('はな', 'sakura'), noon(1));
   const r = awardCard(s, noon(1), ids);
   expect(r.cardId).toBe('s01');
-  expect(r.state.cards).toEqual([{ id: 's01', atTotal: TASKS.length, day: '2026-12-01' }]);
+  expect(r.state.cards).toEqual([{ id: 's01', atTotal: TASKS.length, day: '2026-12-01', flower: 'sakura' }]);
   expect(needsApproval(r.state, noon(1))).toBe(false);
   // 同じ日にもう一度承認しても増えない
   const again = awardCard(r.state, noon(1), ids);
@@ -178,7 +183,7 @@ describe('fillYesterday（おうちの人が きのうを 全部できた にす
     expect(r.state.days['2026-12-13']).toEqual(TASKS);
     expect(r.state.totalDone).toBe(TASKS.length);
     expect(r.cardId).toBe('s21');
-    expect(r.state.cards).toEqual([{ id: 's21', atTotal: TASKS.length, day: '2026-12-13' }]);
+    expect(r.state.cards).toEqual([{ id: 's21', atTotal: TASKS.length, day: '2026-12-13', flower: 'sakura' }]);
     // 今日の分には さわらない
     expect(doneToday(r.state, now)).toEqual([]);
   });
@@ -206,5 +211,44 @@ describe('fillYesterday（おうちの人が きのうを 全部できた にす
 
   test('午前3時前は まだ前の日あつかい（12月15日 2時 → きのう は 12月13日）', () => {
     expect(yesterdayKey(new Date(2026, 11, 15, 2, 0))).toBe('2026-12-13');
+  });
+});
+
+describe('さいた日の数と えらべる花・はなばたけ', () => {
+  const ids = ['s01', 's02', 's03'];
+
+  test('もらったカードに その日の花が のこる', () => {
+    const s = doAll(initialState('はな', 'himawari'), noon(1));
+    const r = awardCard(s, noon(1), ids);
+    expect(r.state.cards[0].flower).toBe('himawari');
+    expect(bloomCount(r.state)).toBe(1);
+  });
+
+  test('はじめは さくら と ひまわり だけ。5日で チューリップ、10日で あさがお、15日で はす', () => {
+    expect(FLOWERS.filter((f) => isUnlocked(f, 0))).toEqual(['sakura', 'himawari']);
+    expect(isUnlocked('tulip', 4)).toBe(false);
+    expect(isUnlocked('tulip', 5)).toBe(true);
+    expect(isUnlocked('asagao', 10)).toBe(true);
+    expect(isUnlocked('hasu', 14)).toBe(false);
+    expect(isUnlocked('hasu', 15)).toBe(true);
+  });
+
+  test('さいた日が ふえて しきい を こえた花だけが あたらしく えらべる', () => {
+    expect(newlyUnlocked(4, 5)).toEqual(['tulip']);
+    expect(newlyUnlocked(5, 6)).toEqual([]);
+    expect(newlyUnlocked(9, 10)).toEqual(['asagao']);
+    expect(newlyUnlocked(14, 15)).toEqual(['hasu']);
+  });
+
+  test('はなばたけ は さいた順。花の記録が無い古いカードは 今の花', () => {
+    const s: GameState = {
+      ...initialState('はな', 'himawari'),
+      cards: [
+        { id: 's01', atTotal: 9 },
+        { id: 's02', atTotal: 18, day: '2026-12-02', flower: 'sakura' },
+        { id: 's03', atTotal: 27, day: '2026-12-03', flower: 'zzz' as never },
+      ],
+    };
+    expect(gardenFlowers(s)).toEqual(['himawari', 'sakura', 'himawari']);
   });
 });

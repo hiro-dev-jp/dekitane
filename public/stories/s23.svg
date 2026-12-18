@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#fff4e6"/>
+  <rect x="20" y="22" width="44" height="34" rx="4" fill="#cfe7f5"/>
+  <path d="M42 22 L42 56 M20 39 L64 39" stroke="#ffffff" stroke-width="3"/>
+  <rect x="42.7" y="109.5" width="30.6" height="27.0" rx="10.8" fill="#b8e0a8"/>
+  <polygon points="41.0,92.4 44.6,71.6 56.2,84.4" fill="#ee9f5c"/>
+  <polygon points="75.0,92.4 71.4,71.6 59.8,84.4" fill="#ee9f5c"/>
+  <circle cx="58.0" cy="96.0" r="18.0" fill="#ee9f5c"/>
+  <ellipse cx="58.0" cy="104.0" rx="10.0" ry="6.8" fill="#fff4e6"/>
+  <circle cx="58.0" cy="101.4" r="1.8" fill="#5a4a42"/>
+  <circle cx="52.2" cy="95.1" r="1.6" fill="#5a4a42"/>
+  <circle cx="63.8" cy="95.1" r="1.6" fill="#5a4a42"/>
+  <circle cx="49.6" cy="101.4" r="2.5" fill="#f4b6b6"/>
+  <circle cx="66.4" cy="101.4" r="2.5" fill="#f4b6b6"/>
+  <rect x="127.3" y="102.5" width="37.4" height="33.0" rx="13.2" fill="#c9b8e6"/>
+  <polygon points="125.2,81.6 129.6,56.2 143.8,71.8" fill="#ee9f5c"/>
+  <polygon points="166.8,81.6 162.4,56.2 148.2,71.8" fill="#ee9f5c"/>
+  <circle cx="146.0" cy="86.0" r="22.0" fill="#ee9f5c"/>
+  <ellipse cx="146.0" cy="65.1" rx="9.2" ry="6.6" fill="#e8e4ea"/>
+  <ellipse cx="146.0" cy="95.8" rx="12.2" ry="8.3" fill="#fff4e6"/>
+  <circle cx="146.0" cy="92.6" r="2.2" fill="#5a4a42"/>
+  <circle cx="139.0" cy="84.9" r="2.0" fill="#5a4a42"/>
+  <circle cx="153.0" cy="84.9" r="2.0" fill="#5a4a42"/>
+  <circle cx="135.8" cy="92.6" r="3.1" fill="#f4b6b6"/>
+  <circle cx="156.2" cy="92.6" r="3.1" fill="#f4b6b6"/>
+  <circle cx="139.0" cy="84.9" r="4.8" stroke="#5a4a42" stroke-width="1.1" fill="none"/>
+  <circle cx="153.0" cy="84.9" r="4.8" stroke="#5a4a42" stroke-width="1.1" fill="none"/>
+  <path d="M143.8 84.9 L148.2 84.9" stroke="#5a4a42" stroke-width="1.1"/>
+  <rect x="0" y="136" width="200" height="64" fill="#d9a877"/>
+  <rect x="0" y="132" width="200" height="8" fill="#c48f5c"/>
+  <path d="M64.8 146 Q100 194.4 135.2 146 Z" fill="#7fa7d9"/>
+  <rect x="86.8" y="165.8" width="26.400000000000002" height="8.8" rx="3.3000000000000003" fill="#6a93c6"/>
+  <ellipse cx="100" cy="147" rx="32" ry="4" fill="#6a93c6"/>
+  <ellipse cx="106" cy="150" rx="4" ry="2.4" fill="#ffffff"/>
+  <path d="M58 160 L80 150 M58 164 L80 154" stroke="#8a5a34" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="118" cy="140" r="2" fill="#ffd95a"/>
+  <circle cx="124" cy="134" r="1.5" fill="#ffd95a"/>
+</svg>

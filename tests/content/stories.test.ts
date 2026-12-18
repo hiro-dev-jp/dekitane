@@ -2,14 +2,15 @@
 import { STORIES } from '../../src/content/stories';
 import { validateStories } from '../../src/domain/stories';
 
-test('STORIES は22話で、validateStories のエラーが0件', () => {
-  expect(STORIES).toHaveLength(22);
+test('STORIES は30話で、validateStories のエラーが0件', () => {
+  expect(STORIES).toHaveLength(30);
   expect(validateStories(STORIES)).toEqual([]);
 });
 
-test('並びは s21・s22 が先頭、そのあと s01〜s20。id は重複しない', () => {
+test('並びは s21・s22 が先頭、そのあと s01〜s20、さいごに s23〜s30。id は重複しない', () => {
   const rest = Array.from({ length: 20 }, (_, i) => 's' + (i < 9 ? '0' : '') + (i + 1));
-  expect(STORIES.map((s) => s.id)).toEqual(['s21', 's22'].concat(rest));
+  const added = Array.from({ length: 8 }, (_, i) => 's' + (23 + i));
+  expect(STORIES.map((s) => s.id)).toEqual(['s21', 's22'].concat(rest, added));
 });
 
 test('theme が「しょうじき」の話が最初の4話の中に1話以上ある', () => {

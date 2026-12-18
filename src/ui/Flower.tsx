@@ -214,6 +214,200 @@ function Himawari({ step }: { step: number }) {
   );
 }
 
+
+/** め・は（step 2・3）。チューリップ・あさがお で つかう */
+function SmallLeaves({ step }: { step: number }) {
+  const r = step === 2 ? 9 : 13;
+  return (
+    <g>
+      <ellipse cx="100" cy="141" rx="16" ry="6" fill="#b07a4f" />
+      <rect x="98.5" y={142 - r * 1.6} width="3" height={r * 1.6} fill="#5fae4e" />
+      <ellipse cx={100 - r * 0.8} cy={142 - r * 1.3} rx={r} ry={r / 2.2} fill="#6fbf5b" transform={'rotate(-30 ' + (100 - r * 0.8) + ' ' + (142 - r * 1.3) + ')'} />
+      <ellipse cx={100 + r * 0.8} cy={142 - r * 1.3} rx={r} ry={r / 2.2} fill="#6fbf5b" transform={'rotate(30 ' + (100 + r * 0.8) + ' ' + (142 - r * 1.3) + ')'} />
+    </g>
+  );
+}
+
+function Tulip({ step }: { step: number }) {
+  // くき の てっぺん（step 4〜10）
+  const top = step >= 6 ? 60 : step === 5 ? 80 : 100;
+  const stem = (
+    <g>
+      <rect x="97.5" y={top} width="5" height={142 - top} fill="#4f9a3f" />
+      <path d="M98 142 C78 128 72 104 80 86 C88 104 94 122 100 140 Z" fill="#6fbf5b" />
+      <path d="M102 142 C122 128 128 108 120 92 C112 108 106 124 100 140 Z" fill="#5fae4e" />
+    </g>
+  );
+  const bud = (color: string, w: number, h: number) => (
+    <path d={'M100 ' + (top - h) + ' C' + (100 + w) + ' ' + (top - h) + ' ' + (100 + w) + ' ' + top + ' 100 ' + (top + 2) + ' C' + (100 - w) + ' ' + top + ' ' + (100 - w) + ' ' + (top - h) + ' 100 ' + (top - h) + ' Z'} fill={color} />
+  );
+  return (
+    <g>
+      {GROUND}
+      {step === 0 && <Seed />}
+      {step === 1 && <TinySprout />}
+      {(step === 2 || step === 3) && <SmallLeaves step={step} />}
+      {step >= 4 && stem}
+      {step === 6 && bud('#8fd07a', 7, 14)}
+      {step === 7 && bud('#f6a3a3', 8, 18)}
+      {step === 8 && bud('#ef6b6b', 10, 22)}
+      {step === 9 && bud('#e84d5b', 12, 26)}
+      {step === MAX_STEP && (
+        <g>
+          <circle cx="100" cy="38" r="34" fill="#ffe3e6" />
+          <path d="M100 24 C80 22 74 44 82 60 C90 66 100 64 100 64 Z" fill="#e84d5b" />
+          <path d="M100 24 C120 22 126 44 118 60 C110 66 100 64 100 64 Z" fill="#e84d5b" />
+          <path d="M100 14 C88 28 90 54 100 64 C110 54 112 28 100 14 Z" fill="#f2737f" />
+          <path d="M84 24 L88 34 L92 22 Z" fill="#e84d5b" />
+          <path d="M116 24 L112 34 L108 22 Z" fill="#e84d5b" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** あさがお の花（中心 x,y・大きさ s） */
+function Morning({ x, y, s }: { x: number; y: number; s: number }) {
+  return (
+    <g transform={'translate(' + x + ' ' + y + ') scale(' + s + ')'}>
+      <circle cx="0" cy="0" r="14" fill="#7b6cf0" />
+      <circle cx="0" cy="0" r="10" fill="#a79cf7" />
+      <path d="M0 -10 L0 10 M-9 -5 L9 5 M-9 5 L9 -5" stroke="#ffffff" strokeWidth="1.5" />
+      <circle cx="0" cy="0" r="4" fill="#ffffff" />
+    </g>
+  );
+}
+
+/** あさがお の は（ハート形。中心 x,y・大きさ s・向き a） */
+function HeartLeaf({ x, y, s, a }: { x: number; y: number; s: number; a: number }) {
+  return (
+    <path
+      d="M0 8 C-12 0 -12 -10 -5 -10 C-2 -10 0 -7 0 -5 C0 -7 2 -10 5 -10 C12 -10 12 0 0 8 Z"
+      fill="#6fbf5b"
+      transform={'translate(' + x + ' ' + y + ') rotate(' + a + ') scale(' + s + ')'}
+    />
+  );
+}
+
+function Asagao({ step }: { step: number }) {
+  // 支柱 と つる。step が すすむほど つる が上まで のびる
+  const vine = (h: number) => (
+    <g>
+      <rect x="98.5" y="20" width="3" height="122" rx="1.5" fill="#d8b98a" />
+      <path
+        d={'M100 142 C110 130 90 120 100 108' + (h >= 2 ? ' C110 96 90 86 100 74' : '') + (h >= 3 ? ' C110 62 90 50 100 38' : '')}
+        stroke="#4f9a3f"
+        strokeWidth="3"
+        fill="none"
+      />
+      <HeartLeaf x={86} y={124} s={1.1} a={-30} />
+      <HeartLeaf x={114} y={114} s={1.1} a={30} />
+      {h >= 2 && <HeartLeaf x={86} y={88} s={1.2} a={-30} />}
+      {h >= 2 && <HeartLeaf x={114} y={80} s={1.2} a={30} />}
+      {h >= 3 && <HeartLeaf x={86} y={54} s={1.2} a={-30} />}
+      {h >= 3 && <HeartLeaf x={114} y={46} s={1.2} a={30} />}
+    </g>
+  );
+  const budAt = (x: number, y: number, color: string) => <ellipse cx={x} cy={y} rx="4" ry="9" fill={color} transform={'rotate(20 ' + x + ' ' + y + ')'} />;
+  return (
+    <g>
+      {GROUND}
+      {step === 0 && <Seed />}
+      {step === 1 && <TinySprout />}
+      {(step === 2 || step === 3) && <SmallLeaves step={step} />}
+      {step === 4 && vine(1)}
+      {step === 5 && vine(2)}
+      {step >= 6 && vine(3)}
+      {step === 6 && budAt(118, 60, '#8fd07a')}
+      {step >= 7 && step <= 8 && budAt(118, 60, step === 7 ? '#b3aaf5' : '#7b6cf0')}
+      {step === 8 && budAt(80, 72, '#b3aaf5')}
+      {step === 9 && <Morning x={120} y={58} s={1} />}
+      {step === 9 && budAt(80, 72, '#7b6cf0')}
+      {step === MAX_STEP && (
+        <g>
+          <Morning x={122} y={56} s={1.3} />
+          <Morning x={76} y={74} s={1.2} />
+          <Morning x={118} y={100} s={1.1} />
+          <Morning x={100} y={26} s={1.1} />
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** はす の いけ（地面 の かわり） */
+const POND = (
+  <g>
+    <ellipse cx="100" cy="146" rx="92" ry="12" fill="#9fd3ea" />
+    <ellipse cx="100" cy="144" rx="70" ry="6" fill="#bfe3f2" />
+  </g>
+);
+
+/** はす の は（水に うかぶ。中心 x,y・大きさ rx） */
+function LilyPad({ x, y, rx }: { x: number; y: number; rx: number }) {
+  return (
+    <path
+      d={'M' + x + ' ' + y + ' L' + (x + rx * 0.7) + ' ' + (y - rx * 0.3) + ' A' + rx + ' ' + rx * 0.42 + ' 0 1 1 ' + (x + rx * 0.9) + ' ' + (y + rx * 0.1) + ' Z'}
+      fill="#5fae4e"
+    />
+  );
+}
+
+/** はす の 花びら（中心 x,y から 角度 a に のびる） */
+function LotusPetal({ a, len, color }: { a: number; len: number; color: string }) {
+  return <ellipse cx="100" cy={58 - len / 2} rx={len / 3.2} ry={len / 2} fill={color} transform={'rotate(' + a + ' 100 58)'} />;
+}
+
+function Hasu({ step }: { step: number }) {
+  const top = step >= 6 ? 62 : step === 5 ? 90 : 110;
+  const stem = <rect x="98" y={top} width="4" height={142 - top} fill="#4f9a3f" />;
+  const bud = (color: string, w: number, h: number) => (
+    <path d={'M100 ' + (top - h) + ' C' + (100 + w) + ' ' + (top - h / 2) + ' ' + (100 + w) + ' ' + top + ' 100 ' + (top + 2) + ' C' + (100 - w) + ' ' + top + ' ' + (100 - w) + ' ' + (top - h / 2) + ' 100 ' + (top - h) + ' Z'} fill={color} />
+  );
+  return (
+    <g>
+      {POND}
+      {step === 0 && <ellipse cx="100" cy="140" rx="5" ry="3.5" fill="#7a4a24" />}
+      {step === 1 && <LilyPad x={100} y={140} rx={10} />}
+      {step >= 2 && <LilyPad x={70} y={142} rx={step === 2 ? 14 : 20} />}
+      {step >= 3 && <LilyPad x={128} y={144} rx={step === 3 ? 12 : 18} />}
+      {step >= 4 && stem}
+      {step >= 5 && <LilyPad x={150} y={140} rx={14} />}
+      {step === 6 && bud('#8fd07a', 7, 16)}
+      {step === 7 && bud('#f6c3d6', 9, 22)}
+      {step === 8 && bud('#f29bbd', 11, 26)}
+      {step === 9 && (
+        <g>
+          {bud('#f29bbd', 13, 30)}
+          <path d="M100 62 C88 56 84 44 88 36 C94 44 98 52 100 62 Z" fill="#f6c3d6" />
+          <path d="M100 62 C112 56 116 44 112 36 C106 44 102 52 100 62 Z" fill="#f6c3d6" />
+        </g>
+      )}
+      {step === MAX_STEP && (
+        <g>
+          <circle cx="100" cy="44" r="40" fill="#fde3ec" />
+          <LotusPetal a={-70} len={36} color="#f6c3d6" />
+          <LotusPetal a={70} len={36} color="#f6c3d6" />
+          <LotusPetal a={-40} len={42} color="#f29bbd" />
+          <LotusPetal a={40} len={42} color="#f29bbd" />
+          <LotusPetal a={-15} len={46} color="#f6c3d6" />
+          <LotusPetal a={15} len={46} color="#f6c3d6" />
+          <LotusPetal a={0} len={44} color="#f29bbd" />
+          <ellipse cx="100" cy="56" rx="10" ry="4" fill="#ffd23f" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+const ART: Record<FlowerId, (p: { step: number }) => JSX.Element> = {
+  sakura: Sakura,
+  himawari: Himawari,
+  tulip: Tulip,
+  asagao: Asagao,
+  hasu: Hasu,
+};
+
 export function Flower({ kind, growth, total, blooming }: FlowerProps) {
   const label = stageLabel(growth, total, blooming);
   const step = flowerStep(growth, total, blooming);
@@ -226,7 +420,7 @@ export function Flower({ kind, growth, total, blooming }: FlowerProps) {
       role="img"
       aria-label={label}
     >
-      {kind === 'sakura' ? <Sakura step={step} /> : <Himawari step={step} />}
+      {(ART[kind] || Sakura)({ step })}
     </svg>
   );
 }

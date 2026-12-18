@@ -31,6 +31,19 @@ function answerParent(correct = true) {
   fireEvent.click(screen.getByRole('button', { name: 'OK' }));
 }
 
+/** とどいた お話カード を めくって「よむ」まで進める（めくると題が出る） */
+function openCard(title: string) {
+  expect(screen.getByText('おはなし が とどいたよ')).toBeInTheDocument();
+  expect(lastSpoken()).toBe('お話が届いたよ！');
+  expect(screen.queryByText(title)).toBeNull();
+  wait();
+  click('めくる');
+  expect(screen.getByText(title)).toBeInTheDocument();
+  wait();
+  click('よむ');
+  expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+}
+
 function seed(totalDone: number, cardIds: string[], days: Record<string, string[]> = {}) {
   localStorage.setItem(
     STORAGE_KEY,
@@ -111,7 +124,8 @@ test('咲くときはお祝いの読み上げが最後に残る', () => {
   seed(TASKS.length - 1, [], almostDays());
   render(<App />);
   click(/ごはん/);
-  expect(lastSpoken()).toBe('咲いたよ！ おうちの人に見せてね。');
+  expect(lastSpoken()).toBe('はな、咲いたね！がんばったね。おうちの人に見せてね。');
+  expect(screen.getByText('はな、がんばったね！')).toBeInTheDocument();
 });
 
 test('ダイアログの「はい」直後の2回目のタップでは、もう一度「できた」にならない', () => {
@@ -205,7 +219,7 @@ test('全部できる → おうちの人がかけ算に正解 → お話 → �
   // 子どもに答えが聞こえないよう、問題は読み上げない
   expect(log.some((l) => l.indexOf('×') !== -1)).toBe(false);
   answerParent();
-  expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
+  openCard(STORIES[0].title);
   wait();
   click('とじる');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -227,7 +241,8 @@ test('とちゅう でも 花を押すと えらびなおせる。今の でき�
   expect(lastSpoken()).toBe('どの花にする？');
   // えらぶ画面の絵も 今の段階（咲いた絵ではない）
   const arts = Array.prototype.slice.call(picker.querySelectorAll('svg')) as Element[];
-  expect(arts.map((e) => e.getAttribute('aria-label'))).toEqual([before, before]);
+  // まだ えらべない花（チューリップ・あさがお・はす）は 咲いた絵を うすく見せる
+  expect(arts.map((e) => e.getAttribute('aria-label'))).toEqual([before, before, 'はな', 'はな', 'はな']);
   // 出た直後の2回目のタップでは えらべない
   fireEvent.click(within(picker).getByRole('button', { name: /ひまわり/ }));
   expect(screen.getByRole('dialog', { name: 'どの はな に する？' })).toBeInTheDocument();
@@ -265,7 +280,7 @@ test('かけ算をまちがえると お話は開かず、別の問題になる'
   // 同じ問題が続くこともあるが、答えは毎回問題から計算し直す
   expect(typeof before).toBe('string');
   answerParent();
-  expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
+  openCard(STORIES[0].title);
 });
 
 test('「あとで」にしても、ホームの「おうちのひと に みせる」からあとで承認できる', () => {
@@ -283,7 +298,7 @@ test('「あとで」にしても、ホームの「おうちのひと に みせ
   wait();
   click(/おうちのひと に みせる/);
   answerParent();
-  expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
+  openCard(STORIES[0].title);
 });
 
 test('全部あつめたあとも、承認すると 1話目からもう一度読める', () => {
@@ -293,7 +308,7 @@ test('全部あつめたあとも、承認すると 1話目からもう一度読
   wait();
   fireEvent.click(within(screen.getByRole('dialog', { name: 'さいたよ！' })).getByRole('button', { name: 'おうちのひと に みせる' }));
   answerParent();
-  expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
+  openCard(STORIES[0].title);
   wait();
   click('とじる');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -326,7 +341,7 @@ test('かけ算の数字とOKを 続けてすばやく押しても 正しく答�
   act(() => {
     buttons.forEach((b) => b.click());
   });
-  expect(screen.getByText(STORIES[0].title)).toBeInTheDocument();
+  openCard(STORIES[0].title);
 });
 
 test('ずかんの「おうちの方」→ かけ算 → きのうを できたにすると、お話が1つ ずかんに入る', () => {
@@ -349,7 +364,7 @@ test('ずかんの「おうちの方」→ かけ算 → きのうを できた�
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
   const yesterday = dayKey(new Date(Date.now() - 24 * 60 * 60 * 1000));
   expect(saved.days[yesterday]).toHaveLength(TASKS.length);
-  expect(saved.cards).toEqual([{ id: STORIES[0].id, atTotal: TASKS.length, day: yesterday }]);
+  expect(saved.cards).toEqual([{ id: STORIES[0].id, atTotal: TASKS.length, day: yesterday, flower: 'sakura' }]);
 });
 
 test('おうちの方 の かけ算を「あとで」でやめると ずかんに戻り、何も変わらない', () => {
@@ -363,4 +378,51 @@ test('おうちの方 の かけ算を「あとで」でやめると ずかん�
   wait();
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).cards).toEqual([]);
+});
+
+test('まだ えらべない花は 押しても えらばれず、あと何回かを読む', () => {
+  seed(0, [STORIES[0].id, STORIES[1].id]);
+  render(<App />);
+  click('はな を かえる');
+  wait();
+  const picker = screen.getByRole('dialog', { name: 'どの はな に する？' });
+  fireEvent.click(within(picker).getByRole('button', { name: /チューリップ/ }));
+  expect(lastSpoken()).toBe('あと3かいさいたらえらべるよ');
+  expect(screen.getByRole('dialog', { name: 'どの はな に する？' })).toBeInTheDocument();
+  expect(within(picker).getByRole('button', { name: /チューリップ/ })).toHaveTextContent('あと 3かい');
+  expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).flower).toBeUndefined();
+});
+
+test('5回 さくと チューリップ を えらべる', () => {
+  seed(0, STORIES.slice(0, 5).map((s) => s.id));
+  render(<App />);
+  click('はな を かえる');
+  wait();
+  click(/チューリップ/);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(flowerKind()).toBe('tulip');
+  expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).flower).toBe('tulip');
+});
+
+test('5まいめ の カードを めくると、チューリップ が えらべるように なったと出る', () => {
+  seed(TASKS.length - 1, STORIES.slice(0, 4).map((s) => s.id), almostDays());
+  render(<App />);
+  click(/ごはん/);
+  wait();
+  fireEvent.click(within(screen.getByRole('dialog', { name: 'さいたよ！' })).getByRole('button', { name: 'おうちのひと に みせる' }));
+  answerParent();
+  expect(screen.queryByText(/えらべるよ/)).toBeNull();
+  wait();
+  click('めくる');
+  expect(screen.getByText('あたらしい はな：チューリップ が えらべるよ')).toBeInTheDocument();
+  expect(lastSpoken()).toContain('チューリップがえらべるようになったよ');
+});
+
+test('ずかん の上に はなばたけ が出て、さいた日の数を見せる', () => {
+  seed(0, [STORIES[0].id, STORIES[1].id, STORIES[2].id]);
+  render(<App />);
+  click(/ずかん/);
+  const garden = screen.getByRole('region', { name: 'はなばたけ' });
+  expect(garden).toHaveTextContent('さいた ひ 3にち');
+  expect(garden.querySelectorAll('svg')).toHaveLength(3);
 });
