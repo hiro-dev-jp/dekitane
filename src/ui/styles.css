@@ -525,17 +525,148 @@ body {
   font-size: 11px;
 }
 
-.parent-menu-fill {
-  height: auto;
-  padding-top: 8px;
-  padding-bottom: 8px;
+/* 記録なおし：カレンダー（grid は iOS 10.3 未満で使えないので flex で 7列） */
+.parent-menu {
+  padding: 12px 10px;
 }
-.parent-menu-label {
+.dialog .parent-small {
+  min-height: 46px;
+  margin-top: 8px;
   font-size: 18px;
-  line-height: 1.3;
+}
+.dialog .parent-save {
+  background: #f7b6cd;
+  border-color: #ee86ab;
+}
+.parent-result {
+  font-weight: bold;
+  color: #c2185b;
+}
+.cal-head {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+.cal-title {
+  font-size: 20px;
+  font-weight: bold;
+}
+.cal-move {
+  min-width: 72px;
+  height: 36px;
+  font-size: 15px;
+  font-family: inherit;
+  color: #2d4a3e;
+  background: #f4f8f6;
+  border: 2px solid #b7cfc4;
+  border-radius: 12px;
+  touch-action: manipulation;
+}
+.cal-move:disabled {
+  opacity: 0.35;
+}
+.cal {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.cal-cell {
+  display: block;
+  width: 14.28%;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+.cal-week {
+  font-size: 12px;
+  color: #7f9a8e;
+}
+.cal-day {
+  height: 42px;
+  font-size: 15px;
+  line-height: 1.1;
+  font-family: inherit;
+  color: #2d4a3e;
+  background: #fff;
+  border: 1px solid #dcebe4;
+  border-radius: 8px;
+  touch-action: manipulation;
+}
+.cal-day:disabled {
+  color: #b7cfc4;
+  background: transparent;
+  border-color: transparent;
+}
+.cal-day.today {
+  border: 2px solid #7ec8e3;
+}
+.cal-day.bloom:enabled {
+  background: #fde4ee;
+}
+.cal-day.part:enabled {
+  background: #fff7d6;
+}
+.cal-mark {
+  display: block;
+  font-size: 13px;
+}
+.bloom .cal-mark {
+  color: #c2185b;
+}
+.cal-legend {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+.day-tasks {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+.day-task {
+  width: 49%;
+  height: 44px;
+  margin: 2px 0;
+  padding: 0 4px;
+  font-size: 13px;
+  line-height: 1.15;
+  font-family: inherit;
+  text-align: left;
+  color: #2d4a3e;
+  background: #fff;
+  border: 2px solid #b7cfc4;
+  border-radius: 10px;
+  touch-action: manipulation;
+}
+.day-task.on {
+  background: #e3f6e3;
+  border-color: #6fbf5b;
+}
+.day-task:disabled {
+  opacity: 0.6;
+}
+.day-check {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  font-size: 14px;
+  line-height: 16px;
+  text-align: center;
+  vertical-align: middle;
+  background: #fff;
+  border: 1px solid #6fbf5b;
+  border-radius: 4px;
 }
 
-/* はなを えらぶ：2れつ に ならべる（花が 5つ あるので） */
+/* はなを えらぶ：2れつ に ならべる（花が 6つ あるので） */
 .picker-grid {
   display: -webkit-flex;
   display: flex;
@@ -624,6 +755,7 @@ body {
   animation: check-pop 500ms ease-out;
 }
 .reveal-unlock-art .flower {
+  display: inline-block;
   width: 70px;
   height: 56px;
 }
@@ -729,4 +861,33 @@ body {
 .garden-flower .flower {
   width: 40px;
   height: 32px;
+}
+
+/* とくべつな おはなし（10回ごと）：金色 */
+.special .reveal-card {
+  border-color: #e0a800;
+}
+.special .reveal-back {
+  background: #ffd23f;
+}
+.special .reveal-text {
+  color: #a87400;
+}
+.zukan-heading {
+  font-size: 18px;
+  margin: 8px 4px 0;
+}
+.zukan-hint {
+  font-size: 13px;
+  margin: 0 4px;
+}
+.special .zukan-cell {
+  width: 33.33%;
+}
+.special .zukan-slot {
+  background: #fff7d6;
+  border: 3px solid #ffd23f;
+}
+.special .zukan-empty {
+  color: #e0b52e;
 }

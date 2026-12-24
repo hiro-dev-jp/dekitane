@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { App } from '../../src/ui/App';
 import { STORAGE_KEY } from '../../src/storage/storage';
-import { STORIES } from '../../src/content/stories';
+import { ALL_STORIES, SPECIAL_STORIES, STORIES } from '../../src/content/stories';
 import { TASKS } from '../../src/domain/game';
-import { dayKey } from '../../src/domain/day';
+import { addDays, dayKey } from '../../src/domain/day';
 
 // speak モジュールは差し替えず、偽の speechSynthesis で実際の呼び出し順を見る
 let log: string[];
@@ -241,8 +241,8 @@ test('とちゅう でも 花を押すと えらびなおせる。今の でき�
   expect(lastSpoken()).toBe('どの花にする？');
   // えらぶ画面の絵も 今の段階（咲いた絵ではない）
   const arts = Array.prototype.slice.call(picker.querySelectorAll('svg')) as Element[];
-  // まだ えらべない花（チューリップ・あさがお・はす）は 咲いた絵を うすく見せる
-  expect(arts.map((e) => e.getAttribute('aria-label'))).toEqual([before, before, 'はな', 'はな', 'はな']);
+  // まだ えらべない花（チューリップ・あさがお・はす・にじいろ）は 咲いた絵を うすく見せる
+  expect(arts.map((e) => e.getAttribute('aria-label'))).toEqual([before, before, 'はな', 'はな', 'はな', 'はな']);
   // 出た直後の2回目のタップでは えらべない
   fireEvent.click(within(picker).getByRole('button', { name: /ひまわり/ }));
   expect(screen.getByRole('dialog', { name: 'どの はな に する？' })).toBeInTheDocument();
@@ -302,7 +302,7 @@ test('「あとで」にしても、ホームの「おうちのひと に みせ
 });
 
 test('全部あつめたあとも、承認すると 1話目からもう一度読める', () => {
-  seed(TASKS.length - 1, STORIES.map((s) => s.id), almostDays());
+  seed(TASKS.length - 1, ALL_STORIES.map((s) => s.id), almostDays());
   render(<App />);
   click(/ごはん/);
   wait();
@@ -313,7 +313,7 @@ test('全部あつめたあとも、承認すると 1話目からもう一度読
   click('とじる');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(flowerKind()).toBe('sakura');
-  expect(screen.getByText('ずかん ' + STORIES.length + 'まい')).toBeInTheDocument();
+  expect(screen.getByText('ずかん ' + ALL_STORIES.length + 'まい')).toBeInTheDocument();
 });
 
 test('ずかんから お話を開いて閉じても、えらぶ画面は出ない', () => {
@@ -344,27 +344,158 @@ test('かけ算の数字とOKを 続けてすばやく押しても 正しく答�
   openCard(STORIES[0].title);
 });
 
-test('ずかんの「おうちの方」→ かけ算 → きのうを できたにすると、お話が1つ ずかんに入る', () => {
-  seed(0, []);
-  render(<App />);
+/** ずかん → おうちの方 → かけ算 → 記録なおし を開く */
+function openMenu() {
   click(/ずかん/);
   wait();
-  expect(screen.queryAllByRole('button', { name: (n) => n.indexOf(STORIES[0].title) !== -1 })).toHaveLength(0);
   click('おうちの方');
   wait();
   answerParent();
   wait();
-  const menu = screen.getByRole('dialog', { name: 'おうちの方のメニュー' });
-  fireEvent.click(within(menu).getByRole('button', { name: /きのう.*できたにする/ }));
-  expect(within(menu).getByRole('status').textContent).toContain('お話が1つ ずかんに 入りました');
+  return within(screen.getByRole('dialog', { name: 'おうちの方のメニュー' }));
+}
+const saved = () => JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+/** 12月25日 正午。カレンダーの日付を 決めて試す */
+const xmas = () => vi.setSystemTime(new Date(2026, 11, 25, 12, 0));
+
+test('記録なおし：日をえらんで 全部えらぶ → ほぞん で、お話が1つ ずかんに入る', () => {
+  xmas();
+  seed(0, []);
+  render(<App />);
+  const menu = openMenu();
+  fireEvent.click(menu.getByRole('button', { name: '12月23日（まだ）' }));
   wait();
-  fireEvent.click(within(menu).getByRole('button', { name: 'とじる' }));
+  expect(menu.getByRole('button', { name: 'ほぞん' })).toBeDisabled();
+  fireEvent.click(menu.getByRole('button', { name: 'ぜんぶ えらぶ' }));
+  fireEvent.click(menu.getByRole('button', { name: 'ほぞん' }));
+  expect(menu.getByRole('status')).toHaveTextContent('12月23日を なおしました。お話が1つ ずかんに入りました。');
+  expect(menu.getByRole('button', { name: '12月23日（さいた日）' })).toBeInTheDocument();
+  expect(saved().days['2026-12-23']).toHaveLength(TASKS.length);
+  expect(saved().cards).toEqual([{ id: STORIES[0].id, atTotal: TASKS.length, day: '2026-12-23', flower: 'sakura' }]);
   wait();
+  fireEvent.click(menu.getByRole('button', { name: 'とじる' }));
   expect(screen.getByRole('button', { name: (n) => n.indexOf(STORIES[0].title) !== -1 })).toBeInTheDocument();
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-  const yesterday = dayKey(new Date(Date.now() - 24 * 60 * 60 * 1000));
-  expect(saved.days[yesterday]).toHaveLength(TASKS.length);
-  expect(saved.cards).toEqual([{ id: STORIES[0].id, atTotal: TASKS.length, day: yesterday, flower: 'sakura' }]);
+});
+
+test('記録なおし：1つだけ足せる。えらび直せるが、もう できたものは 外せない', () => {
+  xmas();
+  seed(1, [], { '2026-12-22': ['gohan'] });
+  render(<App />);
+  const menu = openMenu();
+  fireEvent.click(menu.getByRole('button', { name: '12月22日（とちゅう）' }));
+  wait();
+  expect(menu.getByRole('checkbox', { name: 'ごはん' })).toBeDisabled();
+  expect(menu.getByRole('checkbox', { name: 'ごはん' })).toBeChecked();
+  fireEvent.click(menu.getByRole('checkbox', { name: 'おふろ' }));
+  fireEvent.click(menu.getByRole('checkbox', { name: 'はみがき' }));
+  fireEvent.click(menu.getByRole('checkbox', { name: 'はみがき' }));
+  fireEvent.click(menu.getByRole('button', { name: 'ほぞん' }));
+  expect(menu.getByRole('status')).toHaveTextContent('12月22日を なおしました。');
+  expect(saved().days['2026-12-22']).toEqual(['gohan', 'ofuro']);
+  expect(saved().totalDone).toBe(2);
+  expect(saved().cards).toEqual([]);
+});
+
+test('記録なおし：今日と先の日は えらべない。先月も えらべる。もどる と 何も変わらない', () => {
+  xmas();
+  seed(0, []);
+  render(<App />);
+  const menu = openMenu();
+  expect(menu.getByRole('button', { name: '12月25日' })).toBeDisabled();
+  expect(menu.getByRole('button', { name: '12月31日' })).toBeDisabled();
+  fireEvent.click(menu.getByRole('button', { name: '‹ 11月' }));
+  fireEvent.click(menu.getByRole('button', { name: '11月30日（まだ）' }));
+  wait();
+  fireEvent.click(menu.getByRole('button', { name: 'ぜんぶ えらぶ' }));
+  fireEvent.click(menu.getByRole('button', { name: /カレンダーに もどる/ }));
+  expect(menu.queryByRole('status')).toBeNull();
+  expect(saved().cards).toEqual([]);
+});
+
+test('記録なおし：1月1日は 12月から開く', () => {
+  vi.setSystemTime(new Date(2027, 0, 1, 12, 0));
+  seed(0, []);
+  render(<App />);
+  expect(openMenu().getByRole('button', { name: '12月31日（まだ）' })).toBeEnabled();
+});
+
+test('記録なおし：10こ できたのに 確認が まだの日は、そのまま ほぞんすると お話が入る', () => {
+  xmas();
+  seed(TASKS.length, [], { '2026-12-24': TASKS });
+  render(<App />);
+  const menu = openMenu();
+  fireEvent.click(menu.getByRole('button', { name: '12月24日（とちゅう）' }));
+  wait();
+  fireEvent.click(menu.getByRole('button', { name: 'ほぞん' }));
+  expect(saved().cards).toHaveLength(1);
+});
+
+/** 今日より前の n日 つづけて さいた記録 */
+function seedStreak(n: number) {
+  const today = dayKey(new Date());
+  seed(TASKS.length - 1, [], almostDays());
+  const s = saved();
+  for (let i = n; i >= 1; i--) s.cards.push({ id: STORIES[n - i].id, atTotal: 0, day: addDays(today, -i), flower: 'sakura' });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+}
+
+function bloomToday() {
+  click(/ごはん/);
+  wait();
+  fireEvent.click(within(screen.getByRole('dialog', { name: 'さいたよ！' })).getByRole('button', { name: 'おうちのひと に みせる' }));
+  answerParent();
+}
+
+test('7日つづけて さくと、にじいろの はな が えらべるようになる', () => {
+  seedStreak(6);
+  render(<App />);
+  click('はな を かえる');
+  wait();
+  expect(screen.getByRole('button', { name: /にじいろの はな/ })).toHaveTextContent('あと 1にち つづけて');
+  fireEvent.click(screen.getByRole('button', { name: /にじいろの はな/ }));
+  expect(lastSpoken()).toBe('あと1にちつづけてさいたらえらべるよ');
+  click('とじる');
+  wait();
+  bloomToday();
+  wait();
+  click('めくる');
+  expect(screen.getByText('あたらしい はな：にじいろの はな が えらべるよ')).toBeInTheDocument();
+});
+
+test('記録なおしで 7日つながると、にじいろの はな が えらべると知らせる', () => {
+  xmas();
+  seedStreak(7); // 12月18日〜24日
+  const s = saved();
+  s.cards = s.cards.filter((c: { day: string }) => c.day !== '2026-12-21');
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  render(<App />);
+  const menu = openMenu();
+  fireEvent.click(menu.getByRole('button', { name: '12月21日（まだ）' }));
+  wait();
+  fireEvent.click(menu.getByRole('button', { name: 'ぜんぶ えらぶ' }));
+  fireEvent.click(menu.getByRole('button', { name: 'ほぞん' }));
+  expect(menu.getByRole('status')).toHaveTextContent('「にじいろの はな」が えらべるように なりました。');
+});
+
+test('10回目には とくべつな おはなし が とどき、ずかんから また読める', () => {
+  seed(TASKS.length - 1, STORIES.slice(0, 9).map((s) => s.id), almostDays());
+  render(<App />);
+  bloomToday();
+  expect(screen.getByText('とくべつな おはなし が とどいたよ')).toBeInTheDocument();
+  expect(lastSpoken()).toBe('特別なお話が届いたよ！');
+  wait();
+  click('めくる');
+  wait();
+  click('よむ');
+  expect(screen.getByRole('heading', { name: SPECIAL_STORIES[0].title })).toBeInTheDocument();
+  wait();
+  click('とじる');
+  expect(screen.getByText('ずかん 10まい')).toBeInTheDocument();
+  wait();
+  click(/ずかん/);
+  wait();
+  click((n) => n.indexOf(SPECIAL_STORIES[0].title) !== -1);
+  expect(screen.getByRole('heading', { name: SPECIAL_STORIES[0].title })).toBeInTheDocument();
 });
 
 test('おうちの方 の かけ算を「あとで」でやめると ずかんに戻り、何も変わらない', () => {

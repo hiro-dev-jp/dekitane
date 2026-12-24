@@ -12,28 +12,32 @@ interface CardRevealProps {
   story: Story;
   /** このカードで あたらしく えらべるように なった花 */
   unlocked: FlowerId[];
+  /** 10回ごとに とどく とくべつな おはなし（金色のカード） */
+  special?: boolean;
   onRead: () => void;
   tap?: TapGuard;
 }
 
 /** とどいた お話カード を めくって見る。めくると 絵と題が出て、「よむ」で お話へ */
-export function CardReveal({ story, unlocked, onRead, tap = NO_TAP_GUARD }: CardRevealProps) {
+export function CardReveal({ story, unlocked, special = false, onRead, tap = NO_TAP_GUARD }: CardRevealProps) {
   const [open, setOpen] = useState(false);
 
+  const arrived = (special ? 'とくべつな ' : '') + 'おはなし が とどいたよ';
+
   useEffect(() => {
-    speak('おはなし が とどいたよ');
-  }, []);
+    speak(arrived);
+  }, [arrived]);
 
   const title = STORY_SPEECH[story.id] ? STORY_SPEECH[story.id].title : story.title;
   const newNames = unlocked.map((f) => FLOWER_NAME[f]).join(' と ');
 
   return (
-    <main className="screen card-reveal">
+    <main className={'screen card-reveal' + (special ? ' special' : '')}>
       {!open ? (
         <>
-          <p className="reveal-text">おはなし が とどいたよ</p>
+          <p className="reveal-text">{arrived}</p>
           <div className="reveal-card reveal-back" aria-hidden="true">
-            ？
+            {special ? '★' : '？'}
           </div>
           <button
             type="button"

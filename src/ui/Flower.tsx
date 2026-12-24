@@ -400,12 +400,52 @@ function Hasu({ step }: { step: number }) {
   );
 }
 
+const NIJI_COLORS = ['#f28b8b', '#f7b267', '#ffd95a', '#8fd07a', '#7ec8e3', '#b79cf0'];
+
+/** にじいろの はな：花びら 1まいずつ 色がちがう。つぼみ のころから 色が ふえていく */
+function Niji({ step }: { step: number }) {
+  const top = step >= 6 ? 56 : step === 5 ? 78 : 100;
+  const petals = (n: number, len: number) =>
+    NIJI_COLORS.slice(0, n).map((c, i) => (
+      <ellipse key={c} cx="100" cy={top - len} rx={len * 0.6} ry={len} fill={c} transform={'rotate(' + i * 60 + ' 100 ' + top + ')'} />
+    ));
+  return (
+    <g>
+      {GROUND}
+      {step === 0 && <Seed />}
+      {step === 1 && <TinySprout />}
+      {(step === 2 || step === 3) && <SmallLeaves step={step} />}
+      {step === MAX_STEP && <circle cx="100" cy={top} r="52" fill="#fff6d8" />}
+      {step >= 4 && (
+        <g>
+          <rect x="97.5" y={top} width="5" height={142 - top} fill="#4f9a3f" />
+          <ellipse cx="82" cy="122" rx="18" ry="8" fill="#6fbf5b" transform="rotate(25 82 122)" />
+          <ellipse cx="118" cy="116" rx="18" ry="8" fill="#5fae4e" transform="rotate(-25 118 116)" />
+        </g>
+      )}
+      {step === 6 && <ellipse cx="100" cy={top - 6} rx="8" ry="11" fill="#8fd07a" />}
+      {step === 7 && petals(6, 7)}
+      {step === 8 && petals(6, 10)}
+      {step === 9 && petals(6, 14)}
+      {step === MAX_STEP && petals(6, 23)}
+      {step >= 7 && <circle cx="100" cy={top} r={step === MAX_STEP ? 13 : step - 2} fill="#fff3b0" />}
+      {step === MAX_STEP && (
+        <g fill="#ffd23f">
+          <path d="M42 24 L45 32 L53 35 L45 38 L42 46 L39 38 L31 35 L39 32 Z" />
+          <path d="M160 18 L163 26 L171 29 L163 32 L160 40 L157 32 L149 29 L157 26 Z" />
+        </g>
+      )}
+    </g>
+  );
+}
+
 const ART: Record<FlowerId, (p: { step: number }) => JSX.Element> = {
   sakura: Sakura,
   himawari: Himawari,
   tulip: Tulip,
   asagao: Asagao,
   hasu: Hasu,
+  niji: Niji,
 };
 
 export function Flower({ kind, growth, total, blooming }: FlowerProps) {

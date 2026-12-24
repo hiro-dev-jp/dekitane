@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { TASKS, allDoneToday, doneToday, needsApproval, type GameState, type TaskId } from '../domain/game';
-import { STORIES } from '../content/stories';
+import { ALL_STORIES } from '../content/stories';
 import { speak } from '../speech/speak';
 import { BtnIcon, ICON } from './BtnIcon';
 import { Flower } from './Flower';
 import { NO_TAP_GUARD, type TapGuard } from './tapGuard';
-
-const STORY_IDS = STORIES.map((s) => s.id);
 
 /** 押した直後にボタンを無効にしておく時間（連打防止） */
 export const TAP_LOCK_MS = 800;
@@ -65,7 +63,7 @@ export function Home({ state, blooming, onDone, onUndo, onOpenZukan, onAskParent
 
   const now = new Date();
   // お話が無いカードは数えない（ずかんの枠と数を合わせる）。同じお話を2回もらっても1まい
-  const collected = STORY_IDS.filter((id) => state.cards.some((c) => c.id === id)).length;
+  const collected = ALL_STORIES.filter((s) => state.cards.some((c) => c.id === s.id)).length;
   const done = doneToday(state, now);
   const bloomedToday = allDoneToday(state, now);
   const waiting = needsApproval(state, now);

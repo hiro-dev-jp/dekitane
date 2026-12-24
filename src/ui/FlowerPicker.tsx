@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { FLOWERS, FLOWER_UNLOCK, isUnlocked, type FlowerId } from '../domain/game';
+import { FLOWERS, FLOWER_UNLOCK, daysLeft, initialState, isUnlocked, type FlowerId, type GameState } from '../domain/game';
 import { speak } from '../speech/speak';
 import { BtnIcon, ICON } from './BtnIcon';
 import { Flower } from './Flower';
@@ -11,7 +11,11 @@ export const FLOWER_NAME: Record<FlowerId, string> = {
   tulip: 'チューリップ',
   asagao: 'あさがお',
   hasu: 'はす',
+  niji: 'にじいろの はな',
 };
+
+/** はじめて えらぶとき（まだ記録が無い） */
+const NO_RECORD = initialState('', 'sakura');
 
 interface FlowerPickerProps {
   title: string;
@@ -22,16 +26,18 @@ interface FlowerPickerProps {
   growth?: { done: number; total: number; blooming: boolean };
   /** 今 育てている花（しるしを付ける） */
   current?: FlowerId;
-  /** いままでに さいた日の数。花によっては この数で えらべるようになる（無ければ 0） */
-  bloomed?: number;
+  /** いままでの記録。花によっては さいた日の数で えらべるようになる（無ければ 記録なし） */
+  record?: GameState;
   tap?: TapGuard;
 }
 
 /** はなを えらぶ。出たときに title を読み、ボタンは名前を1つだけ読む */
-export function FlowerPicker({ title, onPick, onCancel, growth, current, bloomed = 0, tap = NO_TAP_GUARD }: FlowerPickerProps) {
+export function FlowerPicker({ title, onPick, onCancel, growth, current, record = NO_RECORD, tap = NO_TAP_GUARD }: FlowerPickerProps) {
   useEffect(() => {
     speak(title);
   }, [title]);
+
+  const now = new Date();
 
   return (
     <div className="overlay" role="dialog" aria-label={title}>
@@ -39,8 +45,9 @@ export function FlowerPicker({ title, onPick, onCancel, growth, current, bloomed
         <p className="dialog-text">{title}</p>
         <div className="picker-grid">
           {FLOWERS.map((f) => {
-            const open = isUnlocked(f, bloomed);
-            const rest = FLOWER_UNLOCK[f] - bloomed;
+            const open = isUnlocked(record, f);
+            const rest = daysLeft(record, f, now);
+            const streak = FLOWER_UNLOCK[f].by === 'streak';
             return (
               <button
                 key={f}
@@ -49,7 +56,7 @@ export function FlowerPicker({ title, onPick, onCancel, growth, current, bloomed
                 onClick={tap.guard(() => {
                   if (!open) {
                     // まだ えらべない花は、あと何回で えらべるかを読むだけ
-                    speak('あと ' + rest + 'かい さいたら えらべるよ');
+                    speak('あと ' + rest + (streak ? 'にち つづけて さいたら えらべるよ' : 'かい さいたら えらべるよ'));
                     return;
                   }
                   speak(FLOWER_NAME[f]);
@@ -64,7 +71,7 @@ export function FlowerPicker({ title, onPick, onCancel, growth, current, bloomed
                   )}
                 </span>
                 <span className="picker-name">{FLOWER_NAME[f]}</span>
-                {!open && <span className="picker-lock">🔒 あと {rest}かい</span>}
+                {!open && <span className="picker-lock">{'🔒 あと ' + rest + (streak ? 'にち つづけて' : 'かい')}</span>}
               </button>
             );
           })}

@@ -1,21 +1,20 @@
 import { useEffect, useState } from 'react';
-import { TASKS, allDoneToday, awardCard, bloomCount, doneToday, gardenFlowers, newlyUnlocked, fillYesterday, initialState, markDone, setFlower, undo, yesterdayKey, type FlowerId, type GameState, type TaskId } from '../domain/game';
-import { STORIES } from '../content/stories';
+import { TASKS, allDoneToday, awardCard, doneToday, fillDay, gardenFlowers, initialState, markDone, newlyUnlocked, setFlower, undo, type FlowerId, type GameState, type TaskId } from '../domain/game';
+import { jpDate } from '../domain/day';
+import { SPECIAL_IDS, STORY_IDS, findStory } from '../content/stories';
 import { load, save } from '../storage/storage';
 import { speak } from '../speech/speak';
 import { BtnIcon, ICON } from './BtnIcon';
 import { CardReveal } from './CardReveal';
 import { Home } from './Home';
 import { Flower } from './Flower';
-import { FlowerPicker } from './FlowerPicker';
+import { FLOWER_NAME, FlowerPicker } from './FlowerPicker';
 import { ParentCheck } from './ParentCheck';
 import { ParentMenu } from './ParentMenu';
 import { Setup } from './Setup';
 import { StoryView } from './StoryView';
 import { useTapGuard, type TapGuard } from './tapGuard';
 import { Zukan } from './Zukan';
-
-const STORY_IDS = STORIES.map((s) => s.id);
 
 type Screen =
   | { kind: 'home' }
@@ -32,6 +31,18 @@ const HOME: Screen = { kind: 'home' };
 export function bloomMessage(name: string): string {
   const n = name.replace(/^[ \u3000]+|[ \u3000]+$/g, '');
   return (n ? n + '、' : '') + '咲いたね！ がんばったね。おうちの人に見せてね。';
+}
+
+/** 記録なおし の結果の文（おうちの方向け） */
+function fillMessage(key: string, cardId: string | null, unlocked: FlowerId[]): string {
+  let text = jpDate(key) + 'を なおしました。';
+  if (cardId !== null) {
+    text += (SPECIAL_IDS.indexOf(cardId) !== -1 ? 'とくべつな お話' : 'お話') + 'が1つ ずかんに入りました。';
+  }
+  if (unlocked.length > 0) {
+    text += '「' + unlocked.map((f) => FLOWER_NAME[f]).join('」「') + '」が えらべるように なりました。';
+  }
+  return text;
 }
 
 /** 今日の やること が全部できたときのお祝い。お話は おうちの人 の確認のあとで読める */
@@ -108,7 +119,7 @@ export function App() {
   }
 
   if (screen.kind === 'story') {
-    const story = STORIES.filter((s) => s.id === screen.id)[0];
+    const story = findStory(screen.id);
     if (story) {
       // 花は ホームの花を押せば いつでも かえられるので、お話のあとは ホームに戻る
       const back: Screen = screen.back === 'zukan' ? { kind: 'zukan' } : HOME;
@@ -117,12 +128,13 @@ export function App() {
   }
 
   if (screen.kind === 'reveal') {
-    const story = STORIES.filter((s) => s.id === screen.id)[0];
+    const story = findStory(screen.id);
     if (story) {
       return (
         <CardReveal
           story={story}
           unlocked={screen.unlocked}
+          special={SPECIAL_IDS.indexOf(story.id) !== -1}
           tap={tap}
           onRead={() => setScreen({ kind: 'story', id: story.id, back: 'home' })}
         />
@@ -153,11 +165,12 @@ export function App() {
         {screen.kind === 'zukanParent' && screen.approved && (
           <ParentMenu
             tap={tap}
-            yesterday={yesterdayKey(new Date())}
-            onFillYesterday={() => {
-              const r = fillYesterday(current, new Date(), STORY_IDS);
+            state={current}
+            now={new Date()}
+            onFill={(key, tasks) => {
+              const r = fillDay(current, key, tasks, new Date(), STORY_IDS, SPECIAL_IDS);
               update(r.state);
-              return r.cardId !== null;
+              return fillMessage(key, r.cardId, newlyUnlocked(current, r.state));
             }}
             onClose={() => setScreen({ kind: 'zukan' })}
           />
@@ -196,13 +209,12 @@ export function App() {
           tap={tap}
           onCancel={() => setScreen(HOME)}
           onApprove={() => {
-            const before = bloomCount(state);
-            const r = awardCard(state, new Date(), STORY_IDS);
+            const r = awardCard(state, new Date(), STORY_IDS, SPECIAL_IDS);
             update(r.state);
             setScreen(
               r.cardId === null
                 ? HOME
-                : { kind: 'reveal', id: r.cardId, unlocked: newlyUnlocked(before, bloomCount(r.state)) },
+                : { kind: 'reveal', id: r.cardId, unlocked: newlyUnlocked(state, r.state) },
             );
           }}
         />
@@ -211,7 +223,7 @@ export function App() {
         <FlowerPicker
           title="どの はな に する？"
           current={state.flower}
-          bloomed={bloomCount(state)}
+          record={state}
           growth={{
             done: doneToday(state, new Date()).length,
             total: TASKS.length,

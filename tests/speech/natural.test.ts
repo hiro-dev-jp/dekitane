@@ -1,5 +1,5 @@
 import { toSpeechText } from '../../src/speech/speak';
-import { STORIES } from '../../src/content/stories';
+import { ALL_STORIES } from '../../src/content/stories';
 import { STORY_SPEECH } from '../../src/content/storySpeech';
 import { TASKS } from '../../src/domain/game';
 import { TASK_VIEW } from '../../src/ui/Home';
@@ -14,8 +14,8 @@ test('表に無い文は 分かち書き の空白を取って読む（改行は
   expect(toSpeechText('あ　い')).toBe('あい');
 });
 
-test('お話は 22話すべて 読み上げ台本がある（空白で区切っていない）', () => {
-  for (const s of STORIES) {
+test('お話は とくべつな分も すべて 読み上げ台本がある（空白で区切っていない）', () => {
+  for (const s of ALL_STORIES) {
     const sp = STORY_SPEECH[s.id];
     expect(sp).toBeDefined();
     expect(sp.title.length).toBeGreaterThan(0);
@@ -23,7 +23,7 @@ test('お話は 22話すべて 読み上げ台本がある（空白で区切っ�
     expect(sp.text).toMatch(/？$/);
     expect(sp.text).not.toMatch(/[ 　]/);
   }
-  expect(Object.keys(STORY_SPEECH).sort()).toEqual(STORIES.map((s) => s.id).sort());
+  expect(Object.keys(STORY_SPEECH).sort()).toEqual(ALL_STORIES.map((s) => s.id).sort());
 });
 
 test('やること 10こ すべてに 読み上げの言い方がある', () => {

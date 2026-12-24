@@ -1,4 +1,4 @@
-import { dayKey } from './day';
+import { addDays, dayKey } from './day';
 
 export type TaskId =
   | 'gohan'
@@ -25,17 +25,24 @@ export const TASKS: TaskId[] = [
   'sunao',
 ];
 
-export type FlowerId = 'sakura' | 'himawari' | 'tulip' | 'asagao' | 'hasu';
+export type FlowerId = 'sakura' | 'himawari' | 'tulip' | 'asagao' | 'hasu' | 'niji';
 /** えらべる花（並び順＝えらぶ画面の順） */
-export const FLOWERS: FlowerId[] = ['sakura', 'himawari', 'tulip', 'asagao', 'hasu'];
+export const FLOWERS: FlowerId[] = ['sakura', 'himawari', 'tulip', 'asagao', 'hasu', 'niji'];
 
-/** その花が えらべるようになる「さいた日」の数。さくら・ひまわり は はじめから */
-export const FLOWER_UNLOCK: Record<FlowerId, number> = {
-  sakura: 0,
-  himawari: 0,
-  tulip: 5,
-  asagao: 10,
-  hasu: 15,
+/** にじいろの はな が えらべるようになる、つづけて さいた日の数 */
+export const STREAK_DAYS = 7;
+
+/** とくべつな おはなし が とどく間隔（さいた日 10回ごと） */
+export const SPECIAL_EVERY = 10;
+
+/** その花が えらべるようになる条件。total＝さいた日の合計、streak＝つづけて さいた日 */
+export const FLOWER_UNLOCK: Record<FlowerId, { by: 'total' | 'streak'; days: number }> = {
+  sakura: { by: 'total', days: 0 },
+  himawari: { by: 'total', days: 0 },
+  tulip: { by: 'total', days: 5 },
+  asagao: { by: 'total', days: 10 },
+  hasu: { by: 'total', days: 15 },
+  niji: { by: 'streak', days: STREAK_DAYS },
 };
 
 export interface Card {
@@ -127,14 +134,27 @@ export function nextStoryId(s: GameState, storyIds: string[]): string | null {
   return storyIds[s.cards.length % storyIds.length];
 }
 
+/**
+ * 今回わたす お話。さいた日 10回ごとに とくべつな おはなし（まだの分があれば 1回に1話ずつ）、
+ * それ以外は ふつうの お話。ふつうの順番に とくべつの分は 数えない。
+ */
+export function pickStoryId(s: GameState, storyIds: string[], specialIds: string[]): string | null {
+  const isSpecial = (id: string) => specialIds.indexOf(id) !== -1;
+  const due = Math.floor((s.cards.length + 1) / SPECIAL_EVERY);
+  const left = specialIds.filter((id) => !s.cards.some((c) => c.id === id));
+  if (left.length > 0 && specialIds.length - left.length < due) return left[0];
+  return nextStoryId({ ...s, cards: s.cards.filter((c) => !isSpecial(c.id)) }, storyIds);
+}
+
 /** おうちの人が承認したら、今日のお話カードを1枚わたす */
 export function awardCard(
   s: GameState,
   now: Date,
   storyIds: string[],
+  specialIds: string[] = [],
 ): { state: GameState; cardId: string | null } {
   if (!needsApproval(s, now)) return { state: s, cardId: null };
-  const id = nextStoryId(s, storyIds);
+  const id = pickStoryId(s, storyIds, specialIds);
   if (id === null) return { state: s, cardId: null };
   const cards = s.cards.concat({ id, atTotal: s.totalDone, day: dayKey(now), flower: s.flower });
   return { state: { ...s, cards }, cardId: id };
@@ -145,33 +165,33 @@ export function growth(s: GameState, now: Date): number {
   return doneToday(s, now).length;
 }
 
-/** きのう（午前3時区切り）の日付キー */
-export function yesterdayKey(now: Date): string {
-  return dayKey(new Date(now.getTime() - 24 * 60 * 60 * 1000));
-}
-
 /**
- * おうちの人が「きのうを 全部できた にする」。記録が消えた・つけ忘れたときの直し用。
- * きのうの やること を全部できたにし、きのうの お話カードが無ければ 1枚わたす（もう有れば わたさない）。
+ * おうちの人が 前の日（key）の記録をなおす。つけ忘れた・記録が消えたとき用。
+ * えらんだ やること を「できた」に足す（外すことはしない）。
+ * 全部そろっていて、その日の お話カードが無ければ 1枚わたす。今日と 先の日は なおせない。
  */
-export function fillYesterday(
+export function fillDay(
   s: GameState,
+  key: string,
+  tasks: TaskId[],
   now: Date,
   storyIds: string[],
+  specialIds: string[] = [],
 ): { state: GameState; cardId: string | null } {
-  const key = yesterdayKey(now);
-  const done = s.days[key] || [];
-  const missing = TASKS.filter((t) => done.indexOf(t) === -1);
-  let state: GameState = {
-    ...s,
-    totalDone: s.totalDone + missing.length,
-    days: { ...s.days, [key]: done.concat(missing) },
-  };
-  if (state.cards.some((c) => c.day === key)) return { state, cardId: null };
-  const id = nextStoryId(state, storyIds);
+  if (key >= dayKey(now)) return { state: s, cardId: null };
+  const before = s.days[key] || [];
+  const added = TASKS.filter((t) => tasks.indexOf(t) !== -1 && before.indexOf(t) === -1);
+  const done = before.concat(added);
+  let state = s;
+  if (added.length > 0) {
+    state = { ...s, totalDone: s.totalDone + added.length, days: { ...s.days, [key]: done } };
+  }
+  const complete = TASKS.every((t) => done.indexOf(t) !== -1);
+  if (!complete || s.cards.some((c) => c.day === key)) return { state, cardId: null };
+  const id = pickStoryId(state, storyIds, specialIds);
   if (id === null) return { state, cardId: null };
-  state = { ...state, cards: state.cards.concat({ id, atTotal: state.totalDone, day: key, flower: state.flower }) };
-  return { state, cardId: id };
+  const cards = state.cards.concat({ id, atTotal: state.totalDone, day: key, flower: state.flower });
+  return { state: { ...state, cards }, cardId: id };
 }
 
 /** さいた日の数（お話カード1まい＝さいて おうちの人に みせた日 1日） */
@@ -179,17 +199,56 @@ export function bloomCount(s: GameState): number {
   return s.cards.length;
 }
 
-/** さいた日の数が count のとき、その花を えらべるか */
-export function isUnlocked(flower: FlowerId, count: number): boolean {
-  return count >= FLOWER_UNLOCK[flower];
+function bloomedDays(s: GameState): Record<string, true> {
+  const days: Record<string, true> = {};
+  s.cards.forEach((c) => {
+    if (c.day) days[c.day] = true;
+  });
+  return days;
 }
 
-/** さいた日が before から after に ふえたとき、あたらしく えらべるように なった花 */
-export function newlyUnlocked(before: number, after: number): FlowerId[] {
-  return FLOWERS.filter((f) => !isUnlocked(f, before) && isUnlocked(f, after));
+/** end の日から さかのぼって、つづけて さいた日の数 */
+function streakEndingAt(days: Record<string, true>, end: string): number {
+  let n = 0;
+  for (let key = end; days[key]; key = addDays(key, -1)) n++;
+  return n;
 }
 
-/** はなばたけ に ならべる花（さいた順）。花の記録が無い古いカードは 今の花 にする */
+/** いま つづけて さいている日の数。今日まだ なら きのうまでを数える */
+export function currentStreak(s: GameState, now: Date): number {
+  const days = bloomedDays(s);
+  const today = dayKey(now);
+  return streakEndingAt(days, days[today] ? today : addDays(today, -1));
+}
+
+/** いままでで いちばん長く つづけて さいた日の数 */
+export function longestStreak(s: GameState): number {
+  const days = bloomedDays(s);
+  return Object.keys(days).reduce((max, key) => Math.max(max, streakEndingAt(days, key)), 0);
+}
+
+/** その花を えらべるか。連続の花は 一度とどけば、連続が切れても えらべる */
+export function isUnlocked(s: GameState, flower: FlowerId): boolean {
+  const u = FLOWER_UNLOCK[flower];
+  return (u.by === 'streak' ? longestStreak(s) : bloomCount(s)) >= u.days;
+}
+
+/** その花が えらべるまで あと何日か（えらべるなら 0） */
+export function daysLeft(s: GameState, flower: FlowerId, now: Date): number {
+  if (isUnlocked(s, flower)) return 0;
+  const u = FLOWER_UNLOCK[flower];
+  return u.days - (u.by === 'streak' ? currentStreak(s, now) : bloomCount(s));
+}
+
+/** before から after になって、あたらしく えらべるように なった花 */
+export function newlyUnlocked(before: GameState, after: GameState): FlowerId[] {
+  return FLOWERS.filter((f) => !isUnlocked(before, f) && isUnlocked(after, f));
+}
+
+/** はなばたけ に ならべる花（日付の順。日付の無い古いカードが先）。花の記録が無いカードは 今の花 にする */
 export function gardenFlowers(s: GameState): FlowerId[] {
-  return s.cards.map((c) => (c.flower && FLOWERS.indexOf(c.flower) !== -1 ? c.flower : s.flower));
+  return s.cards
+    .map((c, i) => ({ day: c.day || '', i, flower: c.flower && FLOWERS.indexOf(c.flower) !== -1 ? c.flower : s.flower }))
+    .sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.i - b.i))
+    .map((c) => c.flower);
 }
