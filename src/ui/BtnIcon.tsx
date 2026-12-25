@@ -7,6 +7,8 @@ export const ICON = {
   back: '\u2B05\uFE0F',
   zukan: '\uD83D\uDCDA',
   read: '\uD83D\uDCD6',
+  shop: '\uD83D\uDED2',
+  room: '\uD83C\uDFE0',
   parent: '\uD83D\uDC6A',
 } as const;
 

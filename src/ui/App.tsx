@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { TASKS, allDoneToday, awardCard, doneToday, fillDay, gardenFlowers, initialState, markDone, newlyUnlocked, setFlower, undo, type FlowerId, type GameState, type TaskId } from '../domain/game';
-import { jpDate } from '../domain/day';
+import { dayKey, jpDate } from '../domain/day';
+import { buy, dayPoints, earned, eatBento, placeToy } from '../domain/shop';
 import { SPECIAL_IDS, STORY_IDS, findStory } from '../content/stories';
 import { load, save } from '../storage/storage';
 import { speak } from '../speech/speak';
@@ -11,7 +12,9 @@ import { Flower } from './Flower';
 import { FLOWER_NAME, FlowerPicker } from './FlowerPicker';
 import { ParentCheck } from './ParentCheck';
 import { ParentMenu } from './ParentMenu';
+import { Room } from './Room';
 import { Setup } from './Setup';
+import { Shop } from './Shop';
 import { StoryView } from './StoryView';
 import { useTapGuard, type TapGuard } from './tapGuard';
 import { Zukan } from './Zukan';
@@ -21,8 +24,10 @@ type Screen =
   | { kind: 'bloom' }
   | { kind: 'parent' }
   | { kind: 'story'; id: string; back: 'home' | 'zukan' }
-  | { kind: 'reveal'; id: string; unlocked: FlowerId[] }
+  | { kind: 'reveal'; id: string; unlocked: FlowerId[]; points: number }
   | { kind: 'pick' }
+  | { kind: 'shop' }
+  | { kind: 'room' }
   | { kind: 'zukan' }
   | { kind: 'zukanParent'; approved: boolean };
 
@@ -34,7 +39,7 @@ export function bloomMessage(name: string): string {
 }
 
 /** 記録なおし の結果の文（おうちの方向け） */
-function fillMessage(key: string, cardId: string | null, unlocked: FlowerId[]): string {
+function fillMessage(key: string, cardId: string | null, unlocked: FlowerId[], points: number): string {
   let text = jpDate(key) + 'を なおしました。';
   if (cardId !== null) {
     text += (SPECIAL_IDS.indexOf(cardId) !== -1 ? 'とくべつな お話' : 'お話') + 'が1つ ずかんに入りました。';
@@ -42,6 +47,7 @@ function fillMessage(key: string, cardId: string | null, unlocked: FlowerId[]): 
   if (unlocked.length > 0) {
     text += '「' + unlocked.map((f) => FLOWER_NAME[f]).join('」「') + '」が えらべるように なりました。';
   }
+  if (points > 0) text += 'つかえる ポイントが ' + points + ' ふえました。';
   return text;
 }
 
@@ -135,11 +141,37 @@ export function App() {
           story={story}
           unlocked={screen.unlocked}
           special={SPECIAL_IDS.indexOf(story.id) !== -1}
+          points={screen.points}
           tap={tap}
           onRead={() => setScreen({ kind: 'story', id: story.id, back: 'home' })}
         />
       );
     }
+  }
+
+  if (screen.kind === 'shop') {
+    return (
+      <Shop
+        state={state}
+        tap={tap}
+        onBuy={(id) => update(buy(state, id, new Date()))}
+        onClose={() => setScreen(HOME)}
+        onOpenRoom={() => setScreen({ kind: 'room' })}
+      />
+    );
+  }
+
+  if (screen.kind === 'room') {
+    return (
+      <Room
+        state={state}
+        tap={tap}
+        onEat={() => update(eatBento(state))}
+        onPlace={(id, place) => update(placeToy(state, id, place))}
+        onClose={() => setScreen(HOME)}
+        onOpenShop={() => setScreen({ kind: 'shop' })}
+      />
+    );
   }
 
   if (screen.kind === 'zukan' || screen.kind === 'zukanParent') {
@@ -168,9 +200,10 @@ export function App() {
             state={current}
             now={new Date()}
             onFill={(key, tasks) => {
-              const r = fillDay(current, key, tasks, new Date(), STORY_IDS, SPECIAL_IDS);
+              const at = new Date();
+              const r = fillDay(current, key, tasks, at, STORY_IDS, SPECIAL_IDS);
               update(r.state);
-              return fillMessage(key, r.cardId, newlyUnlocked(current, r.state));
+              return fillMessage(key, r.cardId, newlyUnlocked(current, r.state), earned(r.state, at) - earned(current, at));
             }}
             onClose={() => setScreen({ kind: 'zukan' })}
           />
@@ -192,6 +225,8 @@ export function App() {
         }}
         onUndo={(task: TaskId) => update(undo(state, task, new Date()))}
         onOpenZukan={() => setScreen({ kind: 'zukan' })}
+        onOpenShop={() => setScreen({ kind: 'shop' })}
+        onOpenRoom={() => setScreen({ kind: 'room' })}
         onAskParent={() => setScreen({ kind: 'parent' })}
         onChangeFlower={() => setScreen({ kind: 'pick' })}
       />
@@ -209,12 +244,13 @@ export function App() {
           tap={tap}
           onCancel={() => setScreen(HOME)}
           onApprove={() => {
-            const r = awardCard(state, new Date(), STORY_IDS, SPECIAL_IDS);
+            const at = new Date();
+            const r = awardCard(state, at, STORY_IDS, SPECIAL_IDS);
             update(r.state);
             setScreen(
               r.cardId === null
                 ? HOME
-                : { kind: 'reveal', id: r.cardId, unlocked: newlyUnlocked(state, r.state) },
+                : { kind: 'reveal', id: r.cardId, unlocked: newlyUnlocked(state, r.state), points: dayPoints(r.state, dayKey(at)) },
             );
           }}
         />

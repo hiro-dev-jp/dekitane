@@ -140,3 +140,35 @@ test('あとから えらべる花（はす）と、カードの花の記録も 
   expect(s.flower).toBe('hasu');
   expect(s.cards[0].flower).toBe('tulip');
 });
+
+test('おみせの記録も save して load できる', () => {
+  const s = { ...initialState('はな', 'sakura'), shop: { spent: 23, box: ['ichigo' as const], bentos: 2, toys: [{ id: 'minicar' as const, place: 3 }] } };
+  save(s);
+  expect(load()).toEqual(s);
+});
+
+test('おみせの記録だけが壊れていても、花とお話の記録は残る', () => {
+  const base = { ...initialState('はな', 'sakura'), totalDone: 5, cards: [{ id: 's1', atTotal: 1 }] };
+  for (const shop of ['x', null, [], { spent: -1 }, { spent: 'a', box: [], bentos: 0, toys: [] }]) {
+    put({ ...base, shop });
+    expect(load()).toEqual(base);
+  }
+});
+
+test('おみせの記録に 知らない品物・重なった場所があれば直す', () => {
+  put({
+    ...initialState('はな', 'sakura'),
+    shop: {
+      spent: 40,
+      box: ['ichigo', 'zzz'],
+      bentos: 1,
+      toys: [{ id: 'bus', place: 2 }, { id: 'bus', place: 3 }, { id: 'minicar', place: 2 }, { id: 'zzz', place: 1 }, { id: 'densha', place: 99 }],
+    },
+  });
+  expect(load()!.shop).toEqual({
+    spent: 40,
+    box: ['ichigo'],
+    bentos: 1,
+    toys: [{ id: 'bus', place: 2 }, { id: 'minicar', place: null }, { id: 'densha', place: null }],
+  });
+});

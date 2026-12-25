@@ -14,12 +14,14 @@ interface CardRevealProps {
   unlocked: FlowerId[];
   /** 10回ごとに とどく とくべつな おはなし（金色のカード） */
   special?: boolean;
+  /** この日の分として つかえるように なった ポイント（0なら出さない） */
+  points?: number;
   onRead: () => void;
   tap?: TapGuard;
 }
 
 /** とどいた お話カード を めくって見る。めくると 絵と題が出て、「よむ」で お話へ */
-export function CardReveal({ story, unlocked, special = false, onRead, tap = NO_TAP_GUARD }: CardRevealProps) {
+export function CardReveal({ story, unlocked, special = false, points = 0, onRead, tap = NO_TAP_GUARD }: CardRevealProps) {
   const [open, setOpen] = useState(false);
 
   const arrived = (special ? 'とくべつな ' : '') + 'おはなし が とどいたよ';
@@ -56,6 +58,7 @@ export function CardReveal({ story, unlocked, special = false, onRead, tap = NO_
             <img className="reveal-image" src={story.image} alt="" />
             <p className="reveal-title">{story.title}</p>
           </div>
+          {points > 0 && <p className="reveal-points">{'⭐ ' + points + 'ポイント つかえるよ！'}</p>}
           {unlocked.length > 0 && (
             <div className="reveal-unlock">
               <span className="reveal-unlock-art" aria-hidden="true">

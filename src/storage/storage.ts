@@ -1,4 +1,5 @@
 import { FLOWERS, TASKS, type FlowerId, type GameState } from '../domain/game';
+import { readShop } from '../domain/shop';
 
 export const STORAGE_KEY = 'dekitane:v1';
 
@@ -43,7 +44,12 @@ export function load(): GameState | null {
     for (const k of Object.keys(data.days)) {
       days[k] = data.days[k].filter((id) => TASKS.indexOf(id) !== -1);
     }
-    return { ...data, flower, days };
+    const state: GameState = { ...data, flower, days };
+    // おみせの記録だけが壊れていても、花とお話の記録は残す
+    const shop = readShop(data.shop);
+    if (shop) state.shop = shop;
+    else delete state.shop;
+    return state;
   } catch (e) {
     return null;
   }

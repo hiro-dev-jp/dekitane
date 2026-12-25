@@ -1,4 +1,5 @@
 import { addDays, dayKey } from './day';
+import type { ShopState } from './shop';
 
 export type TaskId =
   | 'gohan'
@@ -63,6 +64,8 @@ export interface GameState {
   totalDone: number;
   days: Record<string, TaskId[]>;
   cards: Card[];
+  /** おみせ の記録。古いデータや まだ買い物をしていないときは無い */
+  shop?: ShopState;
 }
 
 export function initialState(name: string, flower: FlowerId): GameState {

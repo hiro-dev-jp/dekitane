@@ -4,6 +4,7 @@ import { ALL_STORIES } from '../content/stories';
 import { speak } from '../speech/speak';
 import { BtnIcon, ICON } from './BtnIcon';
 import { Flower } from './Flower';
+import { Points } from './Points';
 import { NO_TAP_GUARD, type TapGuard } from './tapGuard';
 
 /** 押した直後にボタンを無効にしておく時間（連打防止） */
@@ -33,6 +34,8 @@ interface HomeProps {
   onDone: (task: TaskId) => void;
   onUndo: (task: TaskId) => void;
   onOpenZukan: () => void;
+  onOpenShop: () => void;
+  onOpenRoom: () => void;
   /** 全部できたあと「おうちのひと に みせる」を押したとき */
   onAskParent: () => void;
   /** 花を押したとき（花えらび を開く） */
@@ -40,7 +43,7 @@ interface HomeProps {
   tap?: TapGuard;
 }
 
-export function Home({ state, blooming, onDone, onUndo, onOpenZukan, onAskParent, onChangeFlower, tap = NO_TAP_GUARD }: HomeProps) {
+export function Home({ state, blooming, onDone, onUndo, onOpenZukan, onOpenShop, onOpenRoom, onAskParent, onChangeFlower, tap = NO_TAP_GUARD }: HomeProps) {
   const [locked, setLocked] = useState<TaskId[]>([]);
   const [confirming, setConfirming] = useState<TaskId | null>(null);
   const [, setTick] = useState(0);
@@ -120,6 +123,7 @@ export function Home({ state, blooming, onDone, onUndo, onOpenZukan, onAskParent
           </span>
         </button>
         <p className="remaining">{bloomedToday ? 'きょう の はな が さいたよ！' : 'あと ' + left + ' つで さくよ！'}</p>
+        <Points state={state} now={now} />
       </section>
       {waiting && (
         <button
@@ -159,17 +163,41 @@ export function Home({ state, blooming, onDone, onUndo, onOpenZukan, onAskParent
           );
         })}
       </section>
-      <button
-        type="button"
-        className="big-button zukan-button"
-        onClick={tap.guard(() => {
-          speak('ずかん');
-          onOpenZukan();
-        })}
-      >
-        <BtnIcon symbol={ICON.zukan} />
-        <span>{'ずかん ' + collected + 'まい'}</span>
-      </button>
+      <nav className="home-nav">
+        <button
+          type="button"
+          className="big-button zukan-button"
+          onClick={tap.guard(() => {
+            speak('ずかん');
+            onOpenZukan();
+          })}
+        >
+          <BtnIcon symbol={ICON.zukan} />
+          <span>{'ずかん ' + collected + 'まい'}</span>
+        </button>
+        <button
+          type="button"
+          className="big-button shop-button"
+          onClick={tap.guard(() => {
+            speak('お店');
+            onOpenShop();
+          })}
+        >
+          <BtnIcon symbol={ICON.shop} />
+          <span>おみせ</span>
+        </button>
+        <button
+          type="button"
+          className="big-button room-button"
+          onClick={tap.guard(() => {
+            speak('お部屋');
+            onOpenRoom();
+          })}
+        >
+          <BtnIcon symbol={ICON.room} />
+          <span>おへや</span>
+        </button>
+      </nav>
       {confirming !== null && (
         <div className="overlay" role="dialog" aria-label="とりけす？">
           <div className="dialog">
